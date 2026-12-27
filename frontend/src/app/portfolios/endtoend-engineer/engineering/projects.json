@@ -575,49 +575,5 @@
       {"label": "Live Product", "url": "https://owlswift.com"},
       {"label": "GitHub · Public", "url": "https://github.com/pukujan-lab-2/owlswift-ui"}
     ]
-  },
-  {
-    "id": 28,
-    "slug": "enme",
-    "title": "Enme",
-    "category": "shipped",
-    "tagline": "Live American Sign Language tutor with instant webcam feedback",
-    "description": "Practice everyday American Sign Language with real fluent Deaf signers and instant live webcam feedback right in your browser. Built to make daily signing practice warm, accessible, and genuinely interactive without leaving the web.",
-    "tech": ["Computer Vision", "ASL", "React", "TypeScript", "Webcam AI", "Live Feedback"],
-    "color": "#0A1711",
-    "accentColor": "#34D399",
-    "startedAt": "2026-11-20",
-    "startedAtSource": "Live deployment at asl.design-bakery.com",
-    "status": "ongoing",
-    "stats": [
-      {"label": "Real-time webcam feedback", "icon": "Sparkles"},
-      {"label": "Built with fluent Deaf signers", "icon": "Users"},
-      {"label": "Live in browser", "icon": "TrendingUp"}
-    ],
-    "links": [
-      {"label": "Live App", "url": "https://asl.design-bakery.com"}
-    ]
-  },
-  {
-    "id": 29,
-    "slug": "only-hermes",
-    "title": "OnlyHermes",
-    "category": "experiments",
-    "tagline": "A dating-app parody where every card is Hermes",
-    "description": "OnlyHermes is a playful dating-app parody of Nous Research. Every card is Hermes, and she answers in sarcasm, embeddings, and the occasional local model — a lighthearted experiment built alongside our open-source Hermes ecosystem work.",
-    "tech": ["React", "Embeddings", "Local Models", "Playful UI", "Self-Hosted"],
-    "color": "#1A0A14",
-    "accentColor": "#F472B6",
-    "startedAt": "2026-11-18",
-    "startedAtSource": "Live deployment at only-hermes.design-bakery.com",
-    "status": "ongoing",
-    "stats": [
-      {"label": "Every card is Hermes", "icon": "Sparkles"},
-      {"label": "Powered by local models", "icon": "TrendingUp"},
-      {"label": "Live parody experiment", "icon": "Users"}
-    ],
-    "links": [
-      {"label": "Live App", "url": "https://only-hermes.design-bakery.com"}
-    ]
   }
 ]

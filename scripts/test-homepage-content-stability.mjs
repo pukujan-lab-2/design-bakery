@@ -77,7 +77,6 @@ assert.deepEqual(
     'NYC Map Agent',
     'Riley',
     'Global Risk Guide',
-    'Enme',
     'Study OS',
     'Maybe Home',
     'Ekagajpatra',
@@ -99,13 +98,12 @@ assert.deepEqual(
     'Orbitgraph',
     'Fluffy V4',
     'Voidfeed',
-    'OnlyHermes',
   ],
   'All should lead with client products, then developer tools, then research and experiments',
 );
 assert.deepEqual(
   orderProjectsForShowcase(projects, 'shipped').map((project) => project.title),
-  ['Maybe', 'NYC Map Agent', 'Riley', 'Global Risk Guide', 'Enme', 'Study OS', 'Maybe Home', 'Ekagajpatra', 'nextto.you', 'Kresilo', 'Precedent'],
+  ['Maybe', 'NYC Map Agent', 'Riley', 'Global Risk Guide', 'Study OS', 'Maybe Home', 'Ekagajpatra', 'nextto.you', 'Kresilo', 'Precedent'],
 );
 assert.deepEqual(
   orderProjectsForShowcase(projects, 'systems').map((project) => project.title),
@@ -114,7 +112,7 @@ assert.deepEqual(
 assert.equal(orderProjectsForShowcase(projects, 'research')[0].title, 'Eval Lab');
 assert.deepEqual(
   orderProjectsForShowcase(projects, 'experiments').map((project) => project.title),
-  ['Orbitgraph', 'Fluffy V4', 'Voidfeed', 'OnlyHermes'],
+  ['Orbitgraph', 'Fluffy V4', 'Voidfeed'],
 );
 // Date sort stays available and stable; it is no longer the showcase order.
 const tie = sortProjectsByStartedAtDesc([

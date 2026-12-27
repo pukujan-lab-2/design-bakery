@@ -54,7 +54,6 @@ const ALL_LEAD_TITLES = [
   'NYC Map Agent',
   'Riley',
   'Global Risk Guide',
-  'Enme',
   'Study OS',
   'Maybe Home',
   'Ekagajpatra',
@@ -76,7 +75,6 @@ const WITHIN_CATEGORY: Record<ProjectCategory, readonly string[]> = {
     'NYC Map Agent',
     'Riley',
     'Global Risk Guide',
-    'Enme',
     'Study OS',
     'Maybe Home',
     'Ekagajpatra',
@@ -100,7 +98,7 @@ const WITHIN_CATEGORY: Record<ProjectCategory, readonly string[]> = {
     'Inference Recommendation Engine',
     'FOSSIL',
   ],
-  experiments: ['Orbitgraph', 'Fluffy V4', 'Voidfeed', 'OnlyHermes'],
+  experiments: ['Orbitgraph', 'Fluffy V4', 'Voidfeed'],
   client: [],
 };
 
@@ -137,7 +135,6 @@ export const CLIENT_PRODUCTS_ORDER = [
   'NYC Map Agent',
   'Riley',
   'Global Risk Guide',
-  'Enme',
   'Study OS',
   'Maybe Home',
   'Ekagajpatra',
@@ -165,7 +162,6 @@ export const ARCHIVE_LAB_TITLES = [
   'Orbitgraph',
   'Voidfeed',
   'Fluffy V4',
-  'OnlyHermes',
 ] as const;
 
 export function isProjectCategory(value: string): value is ProjectCategory {

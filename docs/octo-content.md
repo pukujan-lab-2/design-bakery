@@ -2,7 +2,7 @@
 
 All public studio content is stored in Design Bakery's Octo workspace database (`public.cms_documents` and `public.blog_posts`) and loaded live at runtime:
 
-- **Projects (`ete__engineering_projects`)**: 27 curated entries across Client & Live Products (including Enme at `https://asl.design-bakery.com`), Developer Tools, and research/experiments (including OnlyHermes at `https://only-hermes.design-bakery.com`).
+- **Projects (`ete__engineering_projects`)**: 25 curated entries across Client & Live Products, Developer Tools, and research/experiments.
 - **Open-source contributions (`ete__opensource_contributions`)**: upstream PRs credited to original authors.
 - **Organizations & communities (`ete__communities`)**: 14 organizations powering the homepage ribbon, `/community`, and `/community/:slug`.
 - **People (`ete__people`)**: team/mentor/collaborator gallery for `/people` and `/people/:slug`.

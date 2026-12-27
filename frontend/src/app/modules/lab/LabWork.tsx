@@ -65,8 +65,6 @@ const PROJECT_MEDIA: Record<number, string> = {
   25: 'pointdesk',
   26: 'agent-stack-train',
   27: 'owlswift-ui',
-  28: 'enme',
-  29: 'only-hermes',
 };
 
 const mediaSrc = (slug: string) => `/lab/projects/${slug}.webp`;
