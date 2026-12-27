@@ -158,11 +158,11 @@ export function makeTools(emit: (action: CopilotAction) => void, options: { canN
         ]);
         const hits = [
           ...projects.map((p) => ({ kind: 'project', ref: projectPath(p), title: p.title, text: `${p.tagline}. ${p.description} ${p.tech.join(' ')}` })),
-          ...communities.map((c) => ({ kind: 'community', ref: `/community/${c.slug}`, title: c.name, text: `${c.relationshipLabel}. ${c.shortLine} ${c.summary}` })),
-          ...people.map((m) => ({ kind: 'person', ref: `/people/${m.slug}`, title: m.name, text: `${m.role} ${m.bio}` })),
           ...papers.map((p) => ({ kind: 'paper', ref: `/research/papers/${p.id}`, title: p.title, text: p.abstract })),
           ...blogs.map((b) => ({ kind: 'blog', ref: `/blogs/${b.id}`, title: b.title, text: `${b.excerpt} ${b.tags.join(' ')}` })),
           ...journal.map((post) => ({ kind: post.tab, ref: post.path, title: post.title, text: `${post.date ?? ""} ${post.summary}`, index: `Journal ${post.tab} ${post.body} ${post.project}` })),
+          ...communities.map((c) => ({ kind: 'community', ref: `/community/${c.slug}`, title: c.name, text: `${c.relationshipLabel}. ${c.shortLine} ${c.summary}` })),
+          ...people.map((m) => ({ kind: 'person', ref: `/people/${m.slug}`, title: m.name, text: `${m.role} ${m.bio}` })),
         ]
           .map((hit) => ({ ...hit, score: score(`${hit.title} ${hit.text} ${"index" in hit ? hit.index : ""}`) + 2 * score(hit.title) }))
           .filter((hit) => hit.score > 0)
