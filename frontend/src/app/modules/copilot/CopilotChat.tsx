@@ -137,6 +137,7 @@ function ActionView({ action }: { action: CopilotAction }) {
     );
   }
   if (action.kind === 'song') return <SongLink id={action.id} title={action.title} />;
+  if (action.kind === 'ui_control') return null;
   // A page of this site is walked to like any other; a link to another site or a mail address opens as a link.
   if (action.url.startsWith('/')) {
     return (

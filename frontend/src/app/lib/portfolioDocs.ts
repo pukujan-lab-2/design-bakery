@@ -172,12 +172,14 @@ export type ProjectRecord = {
   title: string;
   tagline: string;
   description: string;
+  outcome?: string;
   category?: string;
   status?: string;
   startedAt?: string;
   startedAtSource?: string;
   stats: { label: string; value?: string; color?: string }[];
-  tags: string[];
+  tags?: string[];
+  tech: string[];
   color: string;
   accentColor: string;
   highlights?: string[];
