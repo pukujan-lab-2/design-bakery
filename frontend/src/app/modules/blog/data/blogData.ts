@@ -187,7 +187,7 @@ async function fetchBlogPostRemote(numericId: number): Promise<Blog | null> {
       // fall through to the Express API
     }
   }
-  if (!dto && getAuthApiBaseUrl()) {
+  if (!dto && (getAuthApiBaseUrl() || import.meta.env.DEV)) {
     const data = await fetchPublic<{ blog: RemoteBlogDto }>(`/api/public/blogs/${numericId}`);
     dto = data.blog;
   }
@@ -251,7 +251,7 @@ async function fetchRemoteBlogList(): Promise<RemoteBlogDto[]> {
       // fall through to the Express API
     }
   }
-  if (getAuthApiBaseUrl()) {
+  if (getAuthApiBaseUrl() || import.meta.env.DEV) {
     const data = await fetchPublic<{ blogs: RemoteBlogDto[] }>('/api/public/blogs');
     return data.blogs ?? [];
   }
@@ -259,9 +259,7 @@ async function fetchRemoteBlogList(): Promise<RemoteBlogDto[]> {
 }
 
 async function fetchAllBlogsUncached(): Promise<Blog[]> {
-  const fallback = sortBlogsByDateDesc(fallbackBlogsFromJson());
-
-  if (!isPublicBlogSourceEnabled()) return fallback;
+  if (!isPublicBlogSourceEnabled()) return sortBlogsByDateDesc(fallbackBlogsFromJson());
 
   try {
     const remote = (await fetchRemoteBlogList()).map(mapRemoteBlog).map((b) => ({ ...b, numericId: b.id }));
@@ -270,7 +268,7 @@ async function fetchAllBlogsUncached(): Promise<Blog[]> {
       if (persisted?.summaries.length) {
         return persisted.summaries.map((s) => summaryToBlogShell(s));
       }
-      return fallback;
+      return [];
     }
     return sortBlogsByDateDesc(remote);
   } catch {
@@ -278,7 +276,7 @@ async function fetchAllBlogsUncached(): Promise<Blog[]> {
     if (persisted?.summaries.length) {
       return persisted.summaries.map((s) => summaryToBlogShell(s));
     }
-    return fallback;
+    return [];
   }
 }
 
@@ -356,7 +354,7 @@ export async function getBlogCategoriesLive(): Promise<BlogCategory[]> {
         // fall through
       }
     }
-    if (!items?.length && getAuthApiBaseUrl()) {
+    if (!items?.length && (getAuthApiBaseUrl() || import.meta.env.DEV)) {
       const data = await fetchPublic<{ items: BlogCategory[] }>('/api/public/blog-categories');
       items = data.items?.length ? data.items : undefined;
     }

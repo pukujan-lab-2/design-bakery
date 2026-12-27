@@ -62,6 +62,8 @@ export type FeedItem = {
   at: number;
   /** The project's id for project posts, null for this site's blog. */
   project: string | null;
+  /** People and communities referenced in the post, when available. */
+  mentions?: { name: string; url: string | null; kind?: string; slug?: string }[];
 };
 
 function timeOf(value: string | null | undefined): number {
@@ -124,6 +126,7 @@ export function projectPostToFeedItem(post: ProjectPost): FeedItem {
     external: Boolean(href && isExternalHref(href)),
     at: timeOf(post.date),
     project: post.project,
+    mentions: Array.isArray(post.mentions) ? post.mentions : [],
   };
 }
 

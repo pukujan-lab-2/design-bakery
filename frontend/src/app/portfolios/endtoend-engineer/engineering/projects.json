@@ -40,8 +40,10 @@
       {"label": "AI learning partner", "icon": "Award"}
     ],
     "links": [
+      {"label": "Live App", "url": "https://owlswift.com"},
       {"label": "Case Study", "url": "/case-studies/study-os"},
       {"label": "GitHub · Public", "url": "https://github.com/pukujan-lab-2/Study-os"},
+      {"label": "Study OS Solo · GitHub", "url": "https://github.com/pukujan-lab-2/study-os-hermes"},
       {"label": "Presentation", "url": "/case-studies/study-os/presentation"}
     ]
   },
@@ -87,7 +89,8 @@
     ],
     "links": [
       {"label": "Case Study", "url": "/case-studies/fossil"},
-      {"label": "Presentation", "url": "/case-studies/fossil/presentation"}
+      {"label": "Presentation", "url": "/case-studies/fossil/presentation"},
+      {"label": "GitHub · Public", "url": "https://github.com/Pukujan/fossil-core"}
     ]
   },
   {
@@ -226,7 +229,7 @@
     ],
     "links": [
       {"label": "Today's Picks", "url": "/ire"},
-      {"label": "GitHub \u00b7 Public", "url": "https://github.com/Pukujan/inference-recommendation-engine"}
+      {"label": "GitHub · Public", "url": "https://github.com/pukujan-lab-2/inference-recommendation-engine"}
     ]
   },
   {
@@ -340,6 +343,7 @@
     ],
     "links": [
       {"label": "Live App", "url": "https://nyc.design-bakery.com"},
+      {"label": "Free Bathroom NYC", "url": "https://freebathroom.nyc"},
       {"label": "GitHub · Public", "url": "https://github.com/pukujan-lab-2/nyc-map-agent"}
     ]
   },
@@ -394,7 +398,7 @@
     "id": 21,
     "slug": "swarm-studio",
     "title": "Swarm Studio",
-    "category": "shipped",
+    "category": "systems",
     "tagline": "A crew of agents builds your launch on a live canvas",
     "description": "A plugin for Hermes Agent. You talk a product through with Hermia, the planner, and a crew of agents builds the site, the app, the game or the film on a canvas where you watch their cursors and steer them, by talking or by editing the canvas yourself. Every page is split into sections across the crew, code checks catch mistakes, and the crew fixes them live. Built for the Nous Research Hermes Agent hackathon.",
     "outcome": "Submitted to the Hermes Agent hackathon on 11 November 2026, with 72 pull requests merged on its first day.",
@@ -410,7 +414,8 @@
       {"label": "Hermes Agent hackathon entry", "icon": "Award"}
     ],
     "links": [
-      {"label": "GitHub · Public", "url": "https://github.com/Pukujan/swarm-studio"}
+      {"label": "Live App", "url": "https://swarm.design-bakery.com"},
+      {"label": "GitHub · Public", "url": "https://github.com/pukujan-lab-2/swarm-studio"}
     ]
   },
   {
@@ -432,7 +437,187 @@
       {"label": "Runs on my own server", "icon": "TrendingUp"}
     ],
     "links": [
+      {"label": "Live Site", "url": "https://octodb.design-bakery.com"},
       {"label": "GitHub · Public", "url": "https://github.com/pukujan-lab-2/octo-database"}
+    ]
+  },
+  {
+    "id": 22,
+    "slug": "global-risk-guide",
+    "title": "Global Risk Guide",
+    "category": "shipped",
+    "tagline": "3D supply chain and hardware compliance intelligence",
+    "description": "Inspect global hardware supply chains in 3D, explore exploded component blueprints, screen suppliers against official sanctions lists, and verify import duties and compliance rules across 33 jurisdictions. Built for teams that need live trade, tariff, and maritime corridor signals without piecing together dozens of spreadsheets.",
+    "tech": ["Three.js", "React", "TypeScript", "Sanctions Screening", "Trade Compliance", "ELT"],
+    "color": "#1A1206",
+    "accentColor": "#F59E0B",
+    "startedAt": "2026-12-09",
+    "startedAtSource": "GitHub repo creation date of pukujan-lab-2/global-risk-classifier (2026-12-09T07:27:21Z = 2026-12-09 US Eastern)",
+    "status": "ongoing",
+    "stats": [
+      {"label": "33 jurisdictions covered", "icon": "Award"},
+      {"label": "Interactive 3D blueprints", "icon": "Sparkles"},
+      {"label": "Live sanctions screening", "icon": "TrendingUp"}
+    ],
+    "links": [
+      {"label": "Live App", "url": "https://grc.design-bakery.com"},
+      {"label": "GitHub · Public", "url": "https://github.com/pukujan-lab-2/global-risk-classifier"}
+    ]
+  },
+  {
+    "id": 23,
+    "slug": "nextto-you",
+    "title": "nextto.you",
+    "category": "shipped",
+    "tagline": "Discover real-world events inside interactive 3D rooms",
+    "description": "A spatial social events app where curated real-world gatherings live inside interactive 3D rooms. See who in your circle is going, apply straight on source sites, and tune your feed with a single personal AI prompt.",
+    "tech": ["Three.js", "React", "Spatial UI", "Octo", "AI Curation", "TypeScript"],
+    "color": "#1A0B16",
+    "accentColor": "#EC4899",
+    "startedAt": "2026-12-20",
+    "startedAtSource": "GitHub repo creation date of pukujan-lab-2/nextto-you (2026-12-20T18:55:19Z = 2026-12-20 US Eastern; private repo)",
+    "status": "ongoing",
+    "stats": [
+      {"label": "Interactive 3D event rooms", "icon": "Sparkles"},
+      {"label": "Circle-aware discovery", "icon": "Users"},
+      {"label": "Prompt-tuned feed", "icon": "TrendingUp"}
+    ],
+    "links": [
+      {"label": "Live App", "url": "https://nextto.you"}
+    ]
+  },
+  {
+    "id": 24,
+    "slug": "kresilo",
+    "title": "Kresilo",
+    "category": "shipped",
+    "tagline": "Culture feeds creativity. Creativity produces culture.",
+    "description": "An interactive design workspace where references, proposals, decisions, and versions stay connected as one continuous record. Built so creative teams never lose the thread of why a direction won.",
+    "tech": ["Product Design", "React", "TypeScript", "Design Workspace", "Versioning"],
+    "color": "#120B1F",
+    "accentColor": "#A855F7",
+    "startedAt": "2026-11-01",
+    "startedAtSource": "GitHub repo creation date of pukujan-lab-2/kresilo (2026-11-01T19:44:13Z = 2026-11-01 US Eastern; private repo)",
+    "status": "ongoing",
+    "stats": [
+      {"label": "References to final versions", "icon": "Award"},
+      {"label": "Continuous decision record", "icon": "Sparkles"},
+      {"label": "Live interactive studio", "icon": "TrendingUp"}
+    ],
+    "links": [
+      {"label": "Live Site", "url": "https://kresilo.com"}
+    ]
+  },
+  {
+    "id": 25,
+    "slug": "pointdesk",
+    "title": "PointDesk",
+    "category": "systems",
+    "tagline": "Point at anything on screen and ask your coding agent",
+    "description": "A local MCP server for macOS and Windows that lets you point at a button, circle what looks off with disappearing ink, and hand your coding agent a single pointer-marked snapshot. Starts view-only, with opt-in foreground actions and named app controls when you want them.",
+    "tech": ["MCP", "Python", "macOS", "Windows", "Screen Control", "Desktop App"],
+    "color": "#06151A",
+    "accentColor": "#22D3EE",
+    "startedAt": "2026-12-26",
+    "startedAtSource": "GitHub repo creation date of pukujan-lab-2/pointdesk (2026-12-26T05:08:41Z = 2026-12-26 US Eastern)",
+    "status": "ongoing",
+    "stats": [
+      {"label": "macOS & Windows builds", "icon": "Users"},
+      {"label": "View-only by default", "icon": "Award"},
+      {"label": "Disappearing ink markup", "icon": "Sparkles"}
+    ],
+    "links": [
+      {"label": "Download Latest", "url": "https://github.com/pukujan-lab-2/pointdesk/releases/latest"},
+      {"label": "GitHub · Public", "url": "https://github.com/pukujan-lab-2/pointdesk"}
+    ]
+  },
+  {
+    "id": 26,
+    "slug": "agent-stack-train",
+    "title": "Agent Stack Train",
+    "category": "systems",
+    "tagline": "One certified release train for multi-agent engineering",
+    "description": "The single certified version set uniting ACS coordination, PCM continuity, CGM content rules, and OIO observational issue ops. Adopters pin compatible component versions in one place and receive automated upgrade pull requests as the stack ships.",
+    "tech": ["Python", "Release Train", "Multi-Agent", "GitHub Actions", "CI Gates"],
+    "color": "#07131E",
+    "accentColor": "#38BDF8",
+    "startedAt": "2026-10-01",
+    "startedAtSource": "GitHub repo creation date of Pukujan/agent-stack-train (2026-10-01T23:46:59Z = 2026-10-01 US Eastern)",
+    "status": "ongoing",
+    "stats": [
+      {"label": "Compatible versions in one place", "icon": "Award"},
+      {"label": "Automated PR upgrades", "icon": "TrendingUp"},
+      {"label": "Four-layer validation", "icon": "Sparkles"}
+    ],
+    "links": [
+      {"label": "GitHub · Public", "url": "https://github.com/Pukujan/agent-stack-train"}
+    ]
+  },
+  {
+    "id": 27,
+    "slug": "owlswift-ui",
+    "title": "Owlswift UI",
+    "category": "systems",
+    "tagline": "The Owlswift design system as a shadcn/ui registry",
+    "description": "One install sets up a project with the Owlswift visual language — crisp slabs, inked edges, hard offset shadows, flat color blocks, Sticker/Poster/Studio themes, and an agent skill so coding agents stay on-system without bloat.",
+    "tech": ["shadcn/ui", "Design System", "Tailwind CSS", "TypeScript", "Agent Skills"],
+    "color": "#1A1706",
+    "accentColor": "#FACC15",
+    "startedAt": "2026-11-28",
+    "startedAtSource": "GitHub repo creation date of pukujan-lab-2/owlswift-ui (2026-11-28T11:35:46Z = 2026-11-28 US Eastern)",
+    "status": "ongoing",
+    "stats": [
+      {"label": "3 complete theme modes", "icon": "Sparkles"},
+      {"label": "1-command shadcn install", "icon": "TrendingUp"},
+      {"label": "Built-in agent skill", "icon": "Users"}
+    ],
+    "links": [
+      {"label": "Live Product", "url": "https://owlswift.com"},
+      {"label": "GitHub · Public", "url": "https://github.com/pukujan-lab-2/owlswift-ui"}
+    ]
+  },
+  {
+    "id": 28,
+    "slug": "enme",
+    "title": "Enme",
+    "category": "shipped",
+    "tagline": "Live American Sign Language tutor with instant webcam feedback",
+    "description": "Practice everyday American Sign Language with real fluent Deaf signers and instant live webcam feedback right in your browser. Built to make daily signing practice warm, accessible, and genuinely interactive without leaving the web.",
+    "tech": ["Computer Vision", "ASL", "React", "TypeScript", "Webcam AI", "Live Feedback"],
+    "color": "#0A1711",
+    "accentColor": "#34D399",
+    "startedAt": "2026-11-20",
+    "startedAtSource": "Live deployment at asl.design-bakery.com",
+    "status": "ongoing",
+    "stats": [
+      {"label": "Real-time webcam feedback", "icon": "Sparkles"},
+      {"label": "Built with fluent Deaf signers", "icon": "Users"},
+      {"label": "Live in browser", "icon": "TrendingUp"}
+    ],
+    "links": [
+      {"label": "Live App", "url": "https://asl.design-bakery.com"}
+    ]
+  },
+  {
+    "id": 29,
+    "slug": "only-hermes",
+    "title": "OnlyHermes",
+    "category": "experiments",
+    "tagline": "A dating-app parody where every card is Hermes",
+    "description": "OnlyHermes is a playful dating-app parody of Nous Research. Every card is Hermes, and she answers in sarcasm, embeddings, and the occasional local model — a lighthearted experiment built alongside our open-source Hermes ecosystem work.",
+    "tech": ["React", "Embeddings", "Local Models", "Playful UI", "Self-Hosted"],
+    "color": "#1A0A14",
+    "accentColor": "#F472B6",
+    "startedAt": "2026-11-18",
+    "startedAtSource": "Live deployment at only-hermes.design-bakery.com",
+    "status": "ongoing",
+    "stats": [
+      {"label": "Every card is Hermes", "icon": "Sparkles"},
+      {"label": "Powered by local models", "icon": "TrendingUp"},
+      {"label": "Live parody experiment", "icon": "Users"}
+    ],
+    "links": [
+      {"label": "Live App", "url": "https://only-hermes.design-bakery.com"}
     ]
   }
 ]

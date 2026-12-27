@@ -37,7 +37,9 @@ async function authFetch(path: string, init?: RequestInit): Promise<Response> {
 }
 
 export async function fetchPublic<T>(path: string): Promise<T> {
-  const res = await fetchWithTimeout(`${apiBase()}${path}`);
+  const base = getAuthApiBaseUrl() ?? (import.meta.env.DEV ? '' : null);
+  if (base === null) throw new Error('VITE_BLOG_API_URL is not set.');
+  const res = await fetchWithTimeout(`${base}${path}`);
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new Error((data as { message?: string }).message ?? `Request failed (${res.status})`);

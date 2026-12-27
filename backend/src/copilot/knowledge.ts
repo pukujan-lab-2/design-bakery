@@ -21,15 +21,21 @@ export const SOCIAL_LINKS = [
   { label: 'LinkedIn', url: 'https://www.linkedin.com/in/pujan3645' },
   { label: 'GitHub', url: 'https://github.com/pukujan' },
   { label: 'Behance', url: 'https://www.behance.net/pujan3645' },
-  { label: 'Email', url: 'mailto:pujan3645@gmail.com' },
+  { label: 'Email', url: 'mailto:contact@design-bakery.com' },
 ] as const;
 
 /** Site sections the copilot can send a visitor to. */
 export const SITE_PAGES = [
   { path: '/', label: 'Home' },
+  { path: '/work', label: 'Work' },
+  { path: '/#work', label: 'Projects' },
+  { path: '/#latest', label: 'Events and writing' },
+  { path: '/community', label: 'Organizations and community' },
+  { path: '/people', label: 'People' },
+  { path: '/people/pujan', label: 'Pujan Bajracharya' },
+  { path: '/people#experience', label: 'Work history' },
   { path: '/about', label: 'About' },
   { path: '/#experience', label: 'Work history' },
-  { path: '/#work', label: 'Projects' },
   { path: '/contact', label: 'Contact' },
   { path: '/blogs', label: 'Blog' },
   { path: '/journal', label: 'Journal' },
@@ -56,9 +62,21 @@ export async function describePage(pagePath: string): Promise<string> {
     const post = (await loadJournal()).find((item) => item.path === clean);
     if (post) return `the Journal ${post.kind.toLowerCase()} "${post.title}"`;
   }
+  if (parts[0] === 'journal') {
+    const tab = new URLSearchParams(pagePath.split('?')[1] ?? '').get('tab') ?? 'events';
+    return `the Journal (${tab})`;
+  }
   if (parts[0] === 'work' && parts[1]) {
     const project = (await loadProjects()).find((p) => p.slug === parts[1]);
     if (project) return `the ${project.title} project page`;
+  }
+  if (parts[0] === 'community' && parts[1]) {
+    const org = (await loadCommunities()).find((c) => c.slug === parts[1]);
+    if (org) return `the ${org.name} organization page`;
+  }
+  if (parts[0] === 'people' && parts[1]) {
+    const person = (await loadPeople()).find((p) => p.slug === parts[1]);
+    if (person) return `${person.name}'s profile page`;
   }
   const page = SITE_PAGES.find((p) => p.path === pagePath) ?? SITE_PAGES.find((p) => p.path === clean);
   return page ? `the ${page.label} page` : 'a page of this site';
@@ -99,6 +117,9 @@ type Hero = { titleLine1?: string; titleLine2?: string; description?: string; ba
 type SkillCategory = { title: string; skills: string[] };
 
 export type Paper = { id: string; title: string; status: string; submitted: string; abstract: string; result?: string };
+export type CommunitySummary = { slug: string; name: string; relationshipLabel: string; shortLine: string; summary: string; website: string; linkedProjects: string[] };
+export type PersonSummary = { slug: string; name: string; role: string; group: string; bio: string; location: string };
+export type OpenSourceSummary = { id: string; title: string; upstream: string; status: string; tagline: string; description: string };
 export type BlogSummary = { id: number; title: string; excerpt: string; date: string; tags: string[]; publishedAt?: string };
 export type JournalSummary = { path: string; title: string; summary: string; kind: string; tab: 'events' | 'news' | 'releases'; date: string | null; project: string; body: string };
 
@@ -171,6 +192,9 @@ const OCTO_DOCS: Record<string, { collection: string; wrapper: 'item' | 'items' 
   'skill-categories.json': { collection: 'engineering_skills', wrapper: 'items' },
   'skills-meta.json': { collection: 'engineering_skills_meta', wrapper: 'item' },
   'relevant-experience.json': { collection: 'relevant_experience_content', wrapper: 'item' },
+  'communities.json': { collection: 'communities', wrapper: 'items' },
+  'people.json': { collection: 'people', wrapper: 'items' },
+  'opensource-contributions.json': { collection: 'opensource_contributions', wrapper: 'items' },
 };
 const octoCache = new Map<string, { at: number; value: unknown }>();
 
@@ -201,10 +225,39 @@ export const loadAbout = () => json<About>('about.json');
 
 export const loadProjects = () => json<Project[]>('projects.json');
 
+export const loadCommunities = async (): Promise<CommunitySummary[]> => {
+  const fromDb = await fromOcto<CommunitySummary[]>('communities.json');
+  if (fromDb) return fromDb;
+  return cached<CommunitySummary[]>(path.join(PORTFOLIO, 'communities.json'), (text) => JSON.parse(text) as CommunitySummary[]);
+};
+
+export const loadPeople = async (): Promise<PersonSummary[]> => {
+  const fromDb = await fromOcto<PersonSummary[]>('people.json');
+  if (fromDb) return fromDb;
+  return cached<PersonSummary[]>(path.join(REPO, 'frontend/src/app/modules/people/people.json'), (text) => JSON.parse(text) as PersonSummary[]);
+};
+
+export const loadOpenSource = async (): Promise<OpenSourceSummary[]> => {
+  const fromDb = await fromOcto<OpenSourceSummary[]>('opensource-contributions.json');
+  if (fromDb) return fromDb;
+  return cached<OpenSourceSummary[]>(path.join(PORTFOLIO, 'opensource-contributions.json'), (text) => JSON.parse(text) as OpenSourceSummary[]);
+};
+
 export const loadExperience = () => json<{ experiences: Experience[] }>('relevant-experience.json');
 
-/** Paper metadata from researchPapers.ts, read as text: id, title, status, date and abstract. */
+/** Research paper metadata from Octo (`research_papers`), falling back to local source if unreachable. */
 export async function loadPapers(): Promise<Paper[]> {
+  const hit = octoCache.get('research_papers');
+  if (hit && Date.now() - hit.at < 60_000) return hit.value as Paper[];
+  try {
+    const items = await getCmsArray<Paper>('research_papers', []);
+    if (Array.isArray(items) && items.length > 0) {
+      octoCache.set('research_papers', { at: Date.now(), value: items });
+      return items;
+    }
+  } catch {
+    // fall through to local source file
+  }
   return cached(path.join(RESEARCH, 'data/researchPapers.ts'), (text) => {
     const papers: Paper[] = [];
     const publicList = /export const RESEARCH_PAPERS:\s*ResearchPaper\[\]\s*=\s*\[([\s\S]*?)\];/.exec(text)?.[1] ?? '';
@@ -224,10 +277,15 @@ export async function loadPapers(): Promise<Paper[]> {
   });
 }
 
-/** One paper's markdown body, by id (db-r-YYYY-NNN). */
+/** One paper's markdown body from Octo (`research_paper__<id>`), falling back to local markdown. */
 export async function readPaper(id: string): Promise<string | null> {
   if (!/^db-r-\d{4}-\d{3}$/.test(id)) return null;
-  // The directory can contain drafts that are not listed on the public site.
+  try {
+    const item = await getCmsObject<{ content?: string } | null>(`research_paper__${id}`, null);
+    if (item && typeof item.content === 'string' && item.content.length > 0) return item.content;
+  } catch {
+    // fall through to local file
+  }
   if (!(await loadPapers()).some((paper) => paper.id === id)) return null;
   const names = await readdir(path.join(RESEARCH, 'content'));
   if (!names.includes(`${id}.md`)) return null;
@@ -278,12 +336,15 @@ const clip = (text: string, max: number) => (text.length > max ? `${text.slice(0
  * through search_site and the read_* tools, which is where depth belongs.
  */
 export async function siteBrief(): Promise<string> {
-  const [hero, about, experience, skills, projects, papers, blogs, journal] = await Promise.all([
+  const [hero, about, experience, skills, projects, communities, people, oss, papers, blogs, journal] = await Promise.all([
     json<Hero>('hero.json'),
     loadAbout(),
     json<{ experiences: Experience[] }>('relevant-experience.json'),
     json<SkillCategory[]>('skill-categories.json'),
     loadProjects(),
+    loadCommunities(),
+    loadPeople(),
+    loadOpenSource(),
     loadPapers(),
     loadBlogs(),
     loadJournal(),
@@ -321,8 +382,14 @@ export async function siteBrief(): Promise<string> {
   for (const post of blogs) lines.push(`- ${post.id} | ${post.date} | ${post.title}: ${clip(post.excerpt, 80)}`);
   lines.push('', '## Journal /journal (Events, News and Releases). These are only recent examples. Use search_site for named events and older entries.');
   for (const post of journal.slice(0, 8)) lines.push(`- ${post.kind} | ${post.date ?? 'undated'} | ${post.title}: ${clip(post.summary, 100)} (${post.path})`);
+  lines.push('', '## Organizations & Communities (/community/<slug>)');
+  for (const c of communities) lines.push(`- ${c.slug} | ${c.name} | ${c.relationshipLabel}: ${clip(c.shortLine || c.summary, 110)}`);
+  lines.push('', '## People (/people/<slug>)');
+  for (const m of people) lines.push(`- ${m.slug} | ${m.name} | ${m.role} (${m.group})`);
+  lines.push('', '## Open-Source Contributions');
+  for (const o of oss) lines.push(`- ${o.title} (${o.upstream}, ${o.status}): ${clip(o.tagline, 120)}`);
   lines.push('', '## Links', ...SOCIAL_LINKS.map((link) => `- ${link.label}: ${link.url}`));
-  lines.push('', '## Site pages', ...SITE_PAGES.map((page) => `- ${page.path} (${page.label})`), '- /work/<slug> (one presentation page per project)', '- /blogs/<id>', '- /research/papers/<id>');
+  lines.push('', '## Site pages', ...SITE_PAGES.map((page) => `- ${page.path} (${page.label})`), '- /work/<slug> (one presentation page per project)', '- /community/<slug> (one page per organization)', '- /people/<slug> (one profile page per person)', '- /blogs/<id>', '- /research/papers/<id>');
   return lines.join('\n');
 }
 

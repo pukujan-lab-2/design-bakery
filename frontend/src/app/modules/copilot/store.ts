@@ -14,6 +14,7 @@ import { preloadWalk, primeReplyVoice, replyVoiceOff, setWalking, speakReply, wa
 import { citeAt, MAX_CITES, passageSchedule, planRoute, sentenceStart, swipePlan, swipeY } from './citeRoute';
 import { clearQuote, highlightQuote } from './quoteHighlight';
 import { namedCard } from './speechFollow';
+import { dispatchUiControl, type UiControlAction } from './uiControl';
 import { capPage, historyToSend, planSummary, RETRY_MS, type Summary } from './memory';
 
 export type CopilotAction =
@@ -29,7 +30,9 @@ export type CopilotAction =
   /** An expansion chip: a follow-up question. Clicking sends `text` as the visitor's message; the page does not move. */
   | { kind: 'ask'; text: string }
   /** A song make_song started (or a saved one): a player that waits for it and plays it (SongCard.tsx). Never a chip. */
-  | { kind: 'song'; id: string; title?: string | null; cached?: boolean };
+  | { kind: 'song'; id: string; title?: string | null; cached?: boolean }
+  /** Interactive UI control dispatched to the active page (never shown as a raw chip). */
+  | UiControlAction;
 
 export type CopilotMessage = {
   id: number;
@@ -500,10 +503,11 @@ async function walkTo(action: Extract<CopilotAction, { kind: 'cite' }>, holdMs =
   agentCursor.release(holdMs + 4000);
   // The heading sits in the upper third of the screen; if it already does, the page does not move.
   const rect = heading.getBoundingClientRect();
-  const inView = rect.top >= 90 && rect.top <= window.innerHeight * 0.38;
+  const inView = rect.top >= 112 && rect.top <= window.innerHeight * 0.38;
   if (!inView) {
     const down = rect.top > 0;
-    const seconds = scrollStageToElement(heading, { slow: true, offset: -Math.round(window.innerHeight * 0.22) });
+    const topOffset = -Math.max(132, Math.round(window.innerHeight * 0.22));
+    const seconds = scrollStageToElement(heading, { slow: true, offset: topOffset });
     if (seconds > 0) {
       agentCursor.startScroll(down ? 'down' : 'up', seconds * 1000);
       await pause(seconds * 1000 + 250);
@@ -524,18 +528,18 @@ let pendingSwipe: Array<Extract<CopilotAction, { kind: 'cite' }>> = [];
 let stopSwipe: (() => void) | null = null;
 
 /** Pages that are a list of cards: when the call takes the visitor to one, the page is scrolled through while the answer is spoken. */
-const LIST_PAGE = /^\/(?:research|blogs|work|journal(?:\?tab=(?:events|news|releases))?)\/?$|^\/?#work$/;
+const LIST_PAGE = /^\/(?:research|blogs|work|community|people|journal(?:\?tab=(?:events|news|releases))?)\/?$|^\/?#work$/;
 let listMove = false;
 
 /** On a list page: scroll to the card the answer names and sit beside its title. False when it names none on the page. */
 function showNamedCard(answer: string): boolean {
-  const links = [...document.querySelectorAll<HTMLAnchorElement>('a[href^="/work/"], a[href^="/blogs/"], a[href^="/research/papers/"]')];
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('a[href^="/work/"], a[href^="/blogs/"], a[href^="/research/papers/"], a[href^="/community/"], a[href^="/people/"], a[href^="/journal/"]')];
   const cards = links.map((link) => ({ link, heading: link.querySelector<HTMLElement>('h2, h3, h4') }));
   const at = namedCard(answer, cards.map((card) => ({ title: card.heading?.textContent ?? '' })));
   if (at < 0) return false;
   const { link, heading } = cards[at];
   stopSwipe?.();
-  const seconds = scrollStageToElement(link, { slow: true, offset: -Math.round(window.innerHeight * 0.18) });
+  const seconds = scrollStageToElement(link, { slow: true, offset: -Math.max(132, Math.round(window.innerHeight * 0.2)) });
   if (seconds > 0) agentCursor.startScroll(link.getBoundingClientRect().top > 0 ? 'down' : 'up', seconds * 1000);
   const move = moveGeneration;
   window.setTimeout(() => { if (move === moveGeneration) void agentCursor.perch(heading ?? link); }, seconds * 1000 + 150);
@@ -615,7 +619,8 @@ function swipeThrough(answer: string, cites: Array<Extract<CopilotAction, { kind
     // The scroll position that puts each heading a fifth of the way down, read live so the page is followed as it settles.
     // A heading not found keeps the page where the one before left it.
     const targets: number[] = [];
-    for (const item of items) targets.push(item.el ? item.el.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.22 : (targets.at(-1) ?? startY));
+    const topOffset = Math.max(132, window.innerHeight * 0.22);
+    for (const item of items) targets.push(item.el ? item.el.getBoundingClientRect().top + window.scrollY - topOffset : (targets.at(-1) ?? startY));
     setStageScroll(swipeY(t, plan, targets, startY));
     let now = -1;
     plan.times.forEach((time, i) => {
@@ -711,7 +716,8 @@ export const copilot = {
       new Promise<void>((resolve) => {
         const target = hash ? document.getElementById(hash) : null;
         const down = target ? target.getBoundingClientRect().top > 0 : false;
-        const seconds = hash ? scrollStageToElement(target, options) : scrollStageToTop(options);
+        const offset = hash ? -110 : 0;
+        const seconds = hash ? scrollStageToElement(target, { ...options, offset }) : scrollStageToTop(options);
         // On a call the cursor shows the scroll: a wheel moving down or up for as long as the page takes.
         if (options.agent && seconds > 0) agentCursor.startScroll(down ? 'down' : 'up', seconds * 1000);
         if (options.aloud && target && seconds > 0.6) walkSay('scroll', true, Math.max(2600, seconds * 1000));
@@ -1151,6 +1157,17 @@ function handle(event: Event, replyId: number) {
       set({ song: { id: event.action.id, title: event.action.title } });
       if (voiceReplies.has(replyId)) return;
     }
+    if (event.action.kind === 'ui_control') {
+      const control = event.action;
+      const before = Promise.all(pendingMoves);
+      const apply = before.then(() => {
+        window.setTimeout(() => {
+          if (generationAtAction === moveGeneration) dispatchUiControl(control);
+        }, 200);
+      });
+      if (voiceReplies.has(replyId)) pendingMoves.push(apply);
+      return;
+    }
     if (event.action.kind === 'projects' && voiceReplies.has(replyId)) {
       const slugs = event.action.slugs;
       const before = Promise.all(pendingMoves);
@@ -1217,4 +1234,4 @@ function answerOffline(question: string, replyId: number, status: number) {
 }
 
 // Development only: a handle for trying the copilot from the console.
-if (import.meta.env.DEV && typeof window !== 'undefined') (window as unknown as { __copilot?: typeof copilot }).__copilot = copilot;
+if (import.meta.env.DEV && typeof window !== 'undefined') (window as unknown as { __copilot?: typeof copilot & { dispatchUiControl: typeof dispatchUiControl } }).__copilot = { ...copilot, dispatchUiControl };

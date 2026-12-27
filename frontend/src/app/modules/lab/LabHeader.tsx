@@ -32,7 +32,7 @@ export function LabLogo() {
   );
 }
 
-/** The top bar on every lab-styled page: the logo, then the six places a visitor goes (inline sliding rail on narrow viewports). */
+/** The top bar on every lab-styled page: the logo, then the five places a visitor goes (inline sliding rail on narrow viewports). */
 export function LabBar() {
   const [open, setOpen] = useState(false);
   const { pathname, hash } = useLocation();
@@ -57,15 +57,14 @@ export function LabBar() {
       <LabLogo />
       <div className="lab-nav-wrap" data-open={open}>
         <nav id="lab-nav-rail" className="lab-nav lab-mono" aria-label="Site" onClick={close}>
-          <Link to="/#work">Work</Link>
-          <Link to="/about">About</Link>
-          <Link to="/blogs">Writing</Link>
-          <Link to="/research">Research</Link>
+          <Link to="/work">Work</Link>
+          <Link to="/community">Community</Link>
+          <Link to="/people">People</Link>
           <Link to="/journal">Journal</Link>
           <Link to="/contact">Contact</Link>
         </nav>
         {!open ? (
-          <Link to="/#work" className="lab-nav-primary lab-mono">
+          <Link to="/work" className="lab-nav-primary lab-mono">
             Work
           </Link>
         ) : null}

@@ -47,8 +47,14 @@ export function LabAbout({ headingLevel = 2 }: { headingLevel?: 1 | 2 }) {
   );
 }
 
-/** What I can do with AI: compact headline proof strip + interactive expandable ledger linking Roles to /about. */
-export function LabCapabilities() {
+/** What I can do with AI: compact headline proof strip + interactive expandable ledger. */
+export function LabCapabilities({
+  showImpact = true,
+  showFootLink = true,
+}: {
+  showImpact?: boolean;
+  showFootLink?: boolean;
+} = {}) {
   const about = useEngineeringAboutSection();
   const section = about.aiSection;
   const impact = about.impact ?? [];
@@ -63,7 +69,7 @@ export function LabCapabilities() {
     <section className="story" id="ai" aria-labelledby="story-ai">
       <p className="story-kicker lab-mono">{section.kicker}</p>
       <h2 id="story-ai" className="story-headline">{section.headline}</h2>
-      {leadImpact.length ? (
+      {showImpact && leadImpact.length ? (
         <ul className="story-impact story-impact-compact" role="list">
           {leadImpact.map((item) => (
             <li key={item.label}>
@@ -107,11 +113,13 @@ export function LabCapabilities() {
           );
         })}
       </ol>
-      <div className="story-cap-foot">
-        <Link to="/about#experience" className="story-cap-link lab-mono">
-          Roles &amp; full experience →
-        </Link>
-      </div>
+      {showFootLink ? (
+        <div className="story-cap-foot">
+          <Link to="/people#experience" className="story-cap-link lab-mono">
+            People &amp; roles →
+          </Link>
+        </div>
+      ) : null}
     </section>
   );
 }

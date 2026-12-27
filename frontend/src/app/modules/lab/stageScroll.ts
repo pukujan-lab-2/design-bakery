@@ -49,3 +49,14 @@ export function setStageScroll(y: number) {
   if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
   else window.scrollTo({ top: y, behavior: 'auto' });
 }
+
+/** Smoothly scroll the stage to an explicit vertical pixel position. */
+export function scrollStageToY(y: number, duration = 1.4): void {
+  const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  const clamped = Math.max(0, Math.min(maxScroll, y));
+  if (!lenis) {
+    window.scrollTo({ top: clamped, behavior: 'smooth' });
+    return;
+  }
+  lenis.scrollTo(clamped, { duration, easing: easeInOut });
+}

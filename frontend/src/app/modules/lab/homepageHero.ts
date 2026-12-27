@@ -1,7 +1,7 @@
 export const DEFAULT_HOMEPAGE_HERO = {
-  title: 'Design Baker',
-  description: 'AI Product Engineer · A one-person studio, from research to production',
-  ctaLabel: 'Scroll for selected work',
+  title: 'Design Bakery',
+  description: 'Independent AI Product & Engineering Studio — from research to live production',
+  ctaLabel: 'Explore featured work',
   ctaPath: '#work',
 } as const;
 

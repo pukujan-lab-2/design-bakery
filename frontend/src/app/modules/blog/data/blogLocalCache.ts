@@ -1,11 +1,11 @@
 import type { Blog, BlogCategory, BlogSummary } from './blogData.js';
 
-const SUMMARIES_KEY = 'design-bakery:blog-summaries:v2';
-const CATEGORIES_KEY = 'design-bakery:blog-categories:v2';
-const POST_KEY_PREFIX = 'design-bakery:blog-post:v2:';
-const LEGACY_SUMMARIES_KEY = 'design-bakery:blog-summaries:v1';
-const LEGACY_CATEGORIES_KEY = 'design-bakery:blog-categories:v1';
-const LEGACY_POST_PREFIX = 'design-bakery:blog-post:v1:';
+const SUMMARIES_KEY = 'design-bakery:blog-summaries:v3';
+const CATEGORIES_KEY = 'design-bakery:blog-categories:v3';
+const POST_KEY_PREFIX = 'design-bakery:blog-post:v3:';
+const LEGACY_SUMMARIES_KEYS = ['design-bakery:blog-summaries:v1', 'design-bakery:blog-summaries:v2'];
+const LEGACY_CATEGORIES_KEYS = ['design-bakery:blog-categories:v1', 'design-bakery:blog-categories:v2'];
+const LEGACY_POST_PREFIXES = ['design-bakery:blog-post:v1:', 'design-bakery:blog-post:v2:'];
 
 /** Persisted cache TTL — aligned with in-memory blog cache (issue #23). */
 export const BLOG_LOCAL_CACHE_MS = 5 * 60 * 1000;
@@ -124,15 +124,15 @@ export function findPersistedSummary(numericId: number): BlogSummary | undefined
   return readPersistedSummaries()?.summaries.find((s) => s.id === numericId);
 }
 
-function evictLegacyV1Cache(): void {
+function evictLegacyCache(): void {
   if (typeof window === 'undefined') return;
   try {
-    localStorage.removeItem(LEGACY_SUMMARIES_KEY);
-    localStorage.removeItem(LEGACY_CATEGORIES_KEY);
+    for (const k of LEGACY_SUMMARIES_KEYS) localStorage.removeItem(k);
+    for (const k of LEGACY_CATEGORIES_KEYS) localStorage.removeItem(k);
     const keysToRemove: string[] = [];
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
-      if (key?.startsWith(LEGACY_POST_PREFIX)) keysToRemove.push(key);
+      if (key && LEGACY_POST_PREFIXES.some((prefix) => key.startsWith(prefix))) keysToRemove.push(key);
     }
     for (const key of keysToRemove) localStorage.removeItem(key);
   } catch {
@@ -143,7 +143,7 @@ function evictLegacyV1Cache(): void {
 export function clearPersistedBlogCache(): void {
   if (typeof window === 'undefined') return;
   try {
-    evictLegacyV1Cache();
+    evictLegacyCache();
     localStorage.removeItem(SUMMARIES_KEY);
     localStorage.removeItem(CATEGORIES_KEY);
     const keysToRemove: string[] = [];
@@ -158,5 +158,5 @@ export function clearPersistedBlogCache(): void {
 }
 
 if (typeof window !== 'undefined') {
-  evictLegacyV1Cache();
+  evictLegacyCache();
 }

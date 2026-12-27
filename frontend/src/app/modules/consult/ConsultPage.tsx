@@ -19,6 +19,7 @@ type Step = 'need' | 'way' | 'message';
 type Status = 'idle' | 'sending' | 'sent' | 'failed';
 
 const LINKS = [
+  { label: 'contact@design-bakery.com', url: 'mailto:contact@design-bakery.com' },
   { label: 'LinkedIn', url: 'https://www.linkedin.com/in/pujan3645' },
   { label: 'GitHub', url: 'https://github.com/pukujan' },
 ];
@@ -171,6 +172,13 @@ export function ConsultPage() {
                   <span className="consult-tile-name">Ask the AI right now</span>
                   <span className="consult-tile-hint">Instant answers about this, no waiting.</span>
                 </button>
+                <a
+                  className="consult-tile"
+                  href="mailto:contact@design-bakery.com"
+                >
+                  <span className="consult-tile-name">Email the studio directly</span>
+                  <span className="consult-tile-hint">contact@design-bakery.com — direct inbox for projects, press &amp; events.</span>
+                </a>
                 <button
                   type="button"
                   className="consult-tile"
@@ -179,7 +187,7 @@ export function ConsultPage() {
                 >
                   <span className="consult-tile-name">Leave a message</span>
                   <span className="consult-tile-hint">
-                    {messagesOpen ? 'I will reply by email.' : 'Not open yet. Use a call or the chat for now.'}
+                    {messagesOpen ? 'We will reply by email.' : 'Form closed right now — use email, a call, or the chat.'}
                   </span>
                 </button>
               </div>
@@ -266,7 +274,12 @@ export function ConsultPage() {
 
         <nav className="consult-links" aria-label="Elsewhere">
           {LINKS.map((link) => (
-            <a key={link.label} href={link.url} target="_blank" rel="noopener noreferrer">
+            <a
+              key={link.label}
+              href={link.url}
+              target={link.url.startsWith('http') ? '_blank' : undefined}
+              rel={link.url.startsWith('http') ? 'noopener noreferrer' : undefined}
+            >
               {link.label}
             </a>
           ))}

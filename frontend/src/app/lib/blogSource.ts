@@ -16,7 +16,7 @@ export function isSupabaseDirectReadEnabled(): boolean {
   );
 }
 
-/** Live blog content: the backend public API and/or a direct Supabase fallback. */
+/** Live blog content: the backend public API, Vite dev proxy, and/or a direct Supabase fallback. */
 export function isPublicBlogSourceEnabled(): boolean {
-  return Boolean(getAuthApiBaseUrl()) || isSupabaseDirectReadEnabled();
+  return Boolean(getAuthApiBaseUrl()) || isSupabaseDirectReadEnabled() || import.meta.env.DEV;
 }

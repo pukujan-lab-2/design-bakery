@@ -36,9 +36,15 @@ function withDefaults(post: ProjectPost): ProjectPost {
 
 export function loadProjectPosts(): Promise<ProjectPost[]> {
   if (pending) return pending;
-  const base = getAuthApiBaseUrl();
-  pending = base
-    ? fetch(`${base}/api/public/project-posts`)
+  const configured = getAuthApiBaseUrl();
+  // In local dev without a local backend URL, use the Vite dev proxy to show live studio posts.
+  const url = configured
+    ? `${configured}/api/public/project-posts`
+    : import.meta.env.DEV
+      ? '/api/public/project-posts'
+      : null;
+  pending = url
+    ? fetch(url)
         .then((res) => (res.ok ? (res.json() as Promise<{ ok?: boolean; posts?: unknown }>) : null))
         .then((body) =>
           body?.ok && Array.isArray(body.posts)

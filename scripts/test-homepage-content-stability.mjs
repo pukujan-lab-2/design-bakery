@@ -74,16 +74,23 @@ assert.deepEqual(
   rendered.map((project) => project.title),
   [
     'Maybe',
-    'Maybe Home',
-    'Riley',
-    'Swarm Studio',
     'NYC Map Agent',
-    'Octo',
-    'Ekagajpatra',
+    'Riley',
+    'Global Risk Guide',
+    'Enme',
     'Study OS',
-    'Agent Custom Setup',
-    'Eval Lab',
+    'Maybe Home',
+    'Ekagajpatra',
+    'nextto.you',
+    'Kresilo',
     'Precedent',
+    'Octo',
+    'PointDesk',
+    'Swarm Studio',
+    'Agent Custom Setup',
+    'Agent Stack Train',
+    'Owlswift UI',
+    'Eval Lab',
     'Cortex',
     'Project Continuity Modules',
     'ONI vs My Agent Ready Architecture',
@@ -92,21 +99,22 @@ assert.deepEqual(
     'Orbitgraph',
     'Fluffy V4',
     'Voidfeed',
+    'OnlyHermes',
   ],
-  'All should lead with the live products, then the platform and tools, then shipped and systems',
+  'All should lead with client products, then developer tools, then research and experiments',
 );
 assert.deepEqual(
   orderProjectsForShowcase(projects, 'shipped').map((project) => project.title),
-  ['Maybe', 'Maybe Home', 'Riley', 'Swarm Studio', 'NYC Map Agent', 'Ekagajpatra', 'Study OS', 'Precedent'],
+  ['Maybe', 'NYC Map Agent', 'Riley', 'Global Risk Guide', 'Enme', 'Study OS', 'Maybe Home', 'Ekagajpatra', 'nextto.you', 'Kresilo', 'Precedent'],
 );
 assert.deepEqual(
   orderProjectsForShowcase(projects, 'systems').map((project) => project.title),
-  ['Octo', 'Agent Custom Setup', 'Cortex', 'Project Continuity Modules', 'ONI vs My Agent Ready Architecture'],
+  ['Octo', 'PointDesk', 'Swarm Studio', 'Agent Custom Setup', 'Agent Stack Train', 'Owlswift UI', 'Cortex', 'Project Continuity Modules', 'ONI vs My Agent Ready Architecture'],
 );
 assert.equal(orderProjectsForShowcase(projects, 'research')[0].title, 'Eval Lab');
 assert.deepEqual(
   orderProjectsForShowcase(projects, 'experiments').map((project) => project.title),
-  ['Orbitgraph', 'Fluffy V4', 'Voidfeed'],
+  ['Orbitgraph', 'Fluffy V4', 'Voidfeed', 'OnlyHermes'],
 );
 // Date sort stays available and stable; it is no longer the showcase order.
 const tie = sortProjectsByStartedAtDesc([
@@ -219,7 +227,11 @@ assert.ok(swarm, 'Swarm Studio should be in the showcase');
 assert.equal(swarm.id, 21, 'Swarm Studio takes the next free project id');
 assert.equal(swarm.startedAt, '2026-11-08', 'Swarm Studio startedAt is its repo creation date');
 assert.ok(
-  swarm.links.some((link) => link.url === 'https://github.com/Pukujan/swarm-studio'),
+  swarm.links.some((link) => link.url === 'https://swarm.design-bakery.com'),
+  'Swarm Studio links its live app',
+);
+assert.ok(
+  swarm.links.some((link) => link.url === 'https://github.com/pukujan-lab-2/swarm-studio'),
   'Swarm Studio links its public repo',
 );
 const precedent = projects.find((p) => p.title === 'Precedent');
@@ -291,14 +303,21 @@ const labHomeSource = await readFile(new URL('./frontend/src/app/modules/lab/Lab
 const labHeaderSource = await readFile(new URL('./frontend/src/app/modules/lab/LabHeader.tsx', root), 'utf8');
 const aboutPageSource = await readFile(new URL('./frontend/src/app/modules/lab/LabAboutPage.tsx', root), 'utf8');
 const appSource = await readFile(new URL('./frontend/src/app/App.tsx', root), 'utf8');
+const founderPageSource = await readFile(new URL('./frontend/src/app/modules/lab/LabFounderPage.tsx', root), 'utf8');
 assert.ok(!labHomeSource.includes('<LabAbout'), 'the homepage no longer shows the about section');
-assert.ok(aboutPageSource.includes('<LabAbout'), '/about shows the about section');
-assert.match(appSource, /path="\/about" element=\{<AboutPage \/>\}/, '/about is routed inside the lab stage');
-assert.match(labHeaderSource, /<Link to="\/about">About<\/Link>/, 'the nav links /about');
+assert.ok(aboutPageSource.includes('Navigate to={target} replace'), '/about redirects cleanly to /work');
+assert.match(appSource, /path="\/about" element=\{<AboutPage \/>\}/, '/about redirect stays routed inside the lab stage');
+assert.match(appSource, /path="\/people" element=\{<PeoplePage \/>\}/, '/people is routed inside the lab stage');
+assert.match(appSource, /path="\/people\/:slug" element=\{<PeoplePage \/>\}/, '/people/:slug is routed inside the lab stage');
+assert.match(appSource, /path="\/founder" element=\{<PeoplePage \/>\}/, '/founder alias stays routed inside the lab stage');
+assert.ok(!labHeaderSource.includes('>Studio<'), 'the nav no longer shows a separate Studio link');
+assert.match(labHeaderSource, /<Link to="\/people">People<\/Link>/, 'the nav links /people as People');
 // The Journal (TASK-DB-0170): the command-center feed in its own section, in the nav and the Latest strip; Writing
 // stays the owner's personal blog and reads no project posts.
 assert.ok(labHeaderSource.includes('<Link to="/journal">Journal</Link>'), 'the nav links /journal');
 assert.ok(appSource.includes('path="/journal"') && appSource.includes('path="/journal/:project/:slug"'), '/journal is routed');
+assert.ok(appSource.includes('path="/work"') && appSource.includes('path="/work/:slug"'), '/work hub and detail are routed');
+assert.ok(appSource.includes('path="/community"') && appSource.includes('path="/community/:slug"'), '/community hub and detail are routed');
 const journalSource = await readFile(new URL('./frontend/src/app/modules/journal/JournalPage.tsx', root), 'utf8');
 for (const label of ['Events', 'News', 'Releases']) {
   assert.ok(journalSource.includes(`label: '${label}'`), `the Journal has a ${label} tab`);
@@ -315,10 +334,10 @@ const writingSource = await readFile(new URL('./frontend/src/app/modules/blog/pu
 assert.ok(!/projectPosts|useSectionPosts|latestFeed/.test(writingSource), 'Writing shows the blog only');
 const latestSource = await readFile(new URL('./frontend/src/app/modules/lab/LabLatest.tsx', root), 'utf8');
 for (const path of ['/journal', '/blogs']) {
-  assert.ok(latestSource.includes(`pathTo('${path}')`), `the Latest strip links ${path}`);
+  assert.ok(latestSource.includes(`to="${path}"`), `the Latest strip links ${path}`);
 }
-assert.ok(!labHomeSource.includes('<LabExperience'), 'experience moved off the homepage to /about');
-assert.ok(aboutPageSource.includes('<LabExperience'), '/about shows the experience section');
+assert.ok(!labHomeSource.includes('<LabExperience'), 'experience moved off the homepage to /people');
+assert.ok(founderPageSource.includes('<LabExperience'), '/people shows the experience section');
 const order = ['<LabWork />', '<LabLatest />'].map((tag) => labHomeSource.indexOf(tag));
 assert.ok(order.every((i) => i > 0) && order[0] < order[1], 'the latest strip comes after the portfolio');
 

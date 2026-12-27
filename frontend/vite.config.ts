@@ -34,6 +34,13 @@ export default defineConfig(async () => {
     server: {
       port: devPort,
       strictPort: true,
+      proxy: {
+        '/api/public': {
+          target: 'https://www.design-bakery.com',
+          changeOrigin: true,
+          secure: true,
+        },
+      },
     },
     preview: {
       port: 4174,
