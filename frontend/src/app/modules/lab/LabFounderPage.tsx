@@ -107,7 +107,7 @@ export function PeoplePage() {
   );
 
   const isLegacyFounderRoute = pathname === '/founder' || pathname === '/pujan';
-  const showProfileView = Boolean(slug) || isLegacyFounderRoute || hash === '#experience';
+  const showProfileView = Boolean(slug) || isLegacyFounderRoute || hash === '#experience' || (!isLoading && people.length === 1);
 
   if (showProfileView) {
     const person = slug ? findPersonBySlug(people, slug) : getPrimaryPerson(people);
@@ -141,10 +141,12 @@ export function PeoplePage() {
         />
         <main>
           <section className="story" aria-labelledby="person-title">
-            <Link to="/people" className="people-back lab-mono">
-              <ArrowLeft size={14} aria-hidden="true" />
-              All people
-            </Link>
+            {people.length > 1 ? (
+              <Link to="/people" className="people-back lab-mono">
+                <ArrowLeft size={14} aria-hidden="true" />
+                All people
+              </Link>
+            ) : null}
 
             <div className="founder-hero">
               <div className="founder-hero-copy">
@@ -207,24 +209,30 @@ export function PeoplePage() {
             People behind <em>Design Bakery</em>.
           </h1>
 
-          <div className="people-tabs" role="tablist" aria-label="Filter people">
-            {PEOPLE_FILTERS.map((item) => {
-              const active = filter === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  className="work-tab lab-mono"
-                  onClick={() => setFilter(item.id)}
-                >
-                  <span>{item.label}</span>
-                  <span className="work-tab-count">{counts[item.id]}</span>
-                </button>
-              );
-            })}
-          </div>
+          {(() => {
+            const visibleFilters = PEOPLE_FILTERS.filter((item) => item.id === 'all' || counts[item.id] > 0);
+            if (visibleFilters.length <= 2) return null;
+            return (
+              <div className="people-tabs" role="tablist" aria-label="Filter people">
+                {visibleFilters.map((item) => {
+                  const active = filter === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      className="work-tab lab-mono"
+                      onClick={() => setFilter(item.id)}
+                    >
+                      <span>{item.label}</span>
+                      <span className="work-tab-count">{counts[item.id]}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            );
+          })()}
 
           <div className="people-stagger-grid" role="tabpanel" aria-label={filter}>
             {visiblePeople.map((member) => {
