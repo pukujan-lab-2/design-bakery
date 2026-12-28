@@ -8,7 +8,10 @@ const { planRoute, citeAt } = await import(new URL('../frontend/src/app/modules/
 
 assert.deepEqual(planRoute('/', '/blogs/34', 'replay'), [{ kind: 'page', path: '/blogs/34', via: '/blogs' }, { kind: 'heading', anchor: 'replay' }]);
 assert.deepEqual(planRoute('/blogs/34', '/blogs/34', 'replay'), [{ kind: 'heading', anchor: 'replay' }], 'already there: just the heading');
-assert.deepEqual(planRoute('/blogs', '/work/x', 'what-it-is'), [{ kind: 'page', path: '/work/x', via: '/#work' }, { kind: 'heading', anchor: 'what-it-is' }]);
+assert.deepEqual(planRoute('/blogs', '/work/x', 'what-it-is'), [{ kind: 'page', path: '/work/x', via: '/work' }, { kind: 'heading', anchor: 'what-it-is' }]);
+assert.deepEqual(planRoute('/', '/community/daytona', 'linked-projects-heading'), [{ kind: 'page', path: '/community/daytona', via: '/community' }, { kind: 'heading', anchor: 'linked-projects-heading' }]);
+assert.deepEqual(planRoute('/', '/people/pujan', 'experience'), [{ kind: 'page', path: '/people/pujan', via: '/people' }, { kind: 'heading', anchor: 'experience' }]);
+assert.deepEqual(planRoute('/', '/journal/design-bakery/night-map'), [{ kind: 'page', path: '/journal/design-bakery/night-map', via: '/journal' }]);
 assert.deepEqual(planRoute('/', '/research/papers/db-r-2026-001'), [{ kind: 'page', path: '/research/papers/db-r-2026-001', via: '/research' }]);
 
 const answer = 'In the first post I found the retries bug. Then in the paper, the evidence boundaries section says it plainly.';

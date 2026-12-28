@@ -13,6 +13,7 @@ export type UiControlAction = {
   date?: string;
   topic?: 'pulse' | 'events' | 'writing' | 'releases' | 'news';
   openCalendar?: boolean;
+  showArchive?: boolean;
 };
 
 type Listener = (action: UiControlAction) => void;

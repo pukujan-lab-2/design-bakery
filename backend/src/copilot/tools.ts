@@ -11,6 +11,7 @@ import { CONSULT_SERVICES,  nextStep, type BookingFlow, type BookingState } from
 import { neighbour, nextTourStop } from './walk.js';
 import { contactMailConfigured, sendContactMessage } from './contactMail.js';
 import { journalWords, loadAbout, loadBlogs, loadCommunities, loadJournal, loadPapers, loadPeople, loadProjects, projectPath, readBlog, readPaper, sectionsForPath, SITE_PAGES, SOCIAL_LINKS } from './knowledge.js';
+import { CLIENT_PRODUCTS_ORDER } from './projectOrder.js';
 import { savedSongs, songsConfigured, startSong } from './songs.js';
 
 export { CONSULT_SERVICES };
@@ -38,6 +39,7 @@ export type CopilotAction =
       date?: string;
       topic?: 'pulse' | 'events' | 'writing' | 'releases' | 'news';
       openCalendar?: boolean;
+      showArchive?: boolean;
     };
 
 const clip = (text: string, max: number) => (text.length > max ? `${text.slice(0, max)}…` : text);
@@ -115,6 +117,12 @@ export function makeTools(emit: (action: CopilotAction) => void, options: { canN
   let buttonsShown = false;
   let messageSent = false;
   let songStarted = false;
+  let currentPath = options.page?.path ?? '/';
+  let movedPage = false;
+  const recordMove = (path: string) => {
+    currentPath = path;
+    movedPage = true;
+  };
   /** Applies one step's slots to the booking state and says what comes next. */
   const step = (patch: Partial<BookingState>) => {
     if (!options.booking) return { ok: false, error: 'booking is only done on a call' };
@@ -206,7 +214,9 @@ export function makeTools(emit: (action: CopilotAction) => void, options: { canN
       inputSchema: z.object({ path: z.string(), label: z.string().max(60) }),
       execute: async ({ path, label }) => {
         if (!(await knownPath(path))) return { ok: false, error: 'not a page on this site' };
-        if (path === options.page?.path) return { ok: true, note: 'the visitor is already on this page; nothing moved' };
+        if (movedPage) return { ok: true, note: `already moved to ${currentPath} this turn; stop calling navigation tools and describe what is on screen now.` };
+        if (path === currentPath) return { ok: true, note: 'the visitor is already on this page; nothing moved' };
+        recordMove(path);
         emit({ kind: 'navigate', path, label, go: true });
         return { ok: true };
       },
@@ -214,7 +224,7 @@ export function makeTools(emit: (action: CopilotAction) => void, options: { canN
 
     control_page: tool({
       description:
-        'Sort, switch tabs, open or filter the Journal calendar, or trigger the moon-swarm arrange view right on the page (works on both voice calls and text chat). target="work": lane (products|devtools|opensource) and/or view (gallery|shelf). target="journal": tab (events|news|releases), view (collage|shelf|ledger), date ("all", "YYYY-MM", or "YYYY-MM-DD"), and/or openCalendar (true/false). target="home_pulse": topic (pulse|events|writing|releases|news). Navigates to the right page automatically if needed.',
+        'Sort, switch tabs, open or filter the Journal calendar, or trigger the moon-swarm arrange view right on the page (works on both voice calls and text chat). target="work": lane (products|devtools|opensource), view (gallery|shelf), and/or showArchive (true/false for research & experiments under devtools). target="journal": tab (events|news|releases), view (collage|shelf|ledger), date ("all", "YYYY-MM", or "YYYY-MM-DD"), and/or openCalendar (true/false). target="home_pulse": topic (pulse|events|writing|releases|news). Navigates to the right page automatically if needed.',
       inputSchema: z.object({
         target: z.enum(['work', 'journal', 'home_pulse']),
         lane: z.enum(['products', 'devtools', 'opensource']).optional(),
@@ -223,9 +233,10 @@ export function makeTools(emit: (action: CopilotAction) => void, options: { canN
         date: z.string().max(16).optional(),
         topic: z.enum(['pulse', 'events', 'writing', 'releases', 'news']).optional(),
         openCalendar: z.boolean().optional(),
+        showArchive: z.boolean().optional(),
       }),
       execute: async (input) => {
-        const current = (options.page?.path ?? '/').split('#')[0].split('?')[0];
+        const current = currentPath.split('#')[0].split('?')[0];
         let destPath: string | null = null;
         let label = 'Open page';
         if (input.target === 'journal') {
@@ -238,17 +249,20 @@ export function makeTools(emit: (action: CopilotAction) => void, options: { canN
           if (current !== '/work' && current !== '/') {
             destPath = '/work';
             label = 'Work';
-          } else if (current === '/' && options.page?.path !== '/#work') {
+          } else if (current === '/' && currentPath !== '/#work') {
             destPath = '/#work';
             label = 'Featured work';
           }
         } else if (input.target === 'home_pulse') {
-          if (options.page?.path !== '/#latest') {
+          if (currentPath !== '/#latest') {
             destPath = '/#latest';
             label = 'Events and writing';
           }
         }
-        if (destPath) emit({ kind: 'navigate', path: destPath, label, go: true });
+        if (destPath && !movedPage) {
+          recordMove(destPath);
+          emit({ kind: 'navigate', path: destPath, label, go: true });
+        }
         emit({ kind: 'ui_control', ...input });
         return { ok: true, applied: input };
       },
@@ -392,11 +406,19 @@ export function makeTools(emit: (action: CopilotAction) => void, options: { canN
     }),
 
     show_projects: tool({
-      description: 'Show project cards under your answer, by slug. Use for "which projects…" questions.',
+      description: 'Show project cards under your answer, by slug. Prefer Client & Live Products unless the visitor asked about dev tools or infrastructure.',
       inputSchema: z.object({ slugs: z.array(z.string()).min(1).max(4) }),
       execute: async ({ slugs }) => {
-        const known = new Set((await loadProjects()).map((p) => p.slug));
-        const valid = slugs.filter((slug) => known.has(slug));
+        const all = await loadProjects();
+        const bySlug = new Map(all.map((p) => [p.slug, p]));
+        const clientSet = new Set<string>(CLIENT_PRODUCTS_ORDER);
+        const valid = slugs
+          .filter((slug) => bySlug.has(slug))
+          .sort((a, b) => {
+            const aClient = clientSet.has(bySlug.get(a)!.title) || bySlug.get(a)!.category === 'shipped';
+            const bClient = clientSet.has(bySlug.get(b)!.title) || bySlug.get(b)!.category === 'shipped';
+            return Number(bClient) - Number(aClient);
+          });
         if (valid.length) emit({ kind: 'projects', slugs: valid });
         return { shown: valid };
       },
@@ -415,23 +437,27 @@ export function makeTools(emit: (action: CopilotAction) => void, options: { canN
     }),
 
     step_list: tool({
-      description: 'Open the next or previous paper, post or project of the page the visitor is on (a paper goes to the next paper, a project to the next project; on a list page, next starts at the first). Use it when they say next, previous, go on, keep going, back, another one. Say one sentence about where they landed.',
+      description: 'Open the next or previous paper, post, project, organization or Journal story of the page the visitor is on (a paper goes to the next paper, a project to the next project; on a list page like /work or /blogs, next starts at the first). Use it when they say next, previous, go on, keep going, back, another one. Say one sentence about where they landed.',
       inputSchema: z.object({ direction: z.enum(['next', 'previous']) }),
       execute: async ({ direction }) => {
-        const found = await neighbour(options.page?.path ?? '/', direction === 'next' ? 1 : -1);
+        if (movedPage) return { ok: true, note: `already moved to ${currentPath} this turn; stop calling navigation tools and describe what is on screen now.` };
+        const found = await neighbour(currentPath, direction === 'next' ? 1 : -1);
         if (!found) return { ok: false, error: 'this page is not in a list of papers, posts or projects; use tour_next or navigate instead' };
         if ('end' in found) return { ok: false, error: found.end };
+        recordMove(found.stop.path);
         emit({ kind: 'navigate', path: found.stop.path, label: `Open ${found.stop.title}`, go: true });
         return { ok: true, title: found.stop.title, about: found.stop.blurb, after: found.after?.title };
       },
     }),
 
     tour_next: tool({
-      description: 'Take the visitor to the next stop of a tour of my best work that they have not been taken to yet in this conversation. Use it when they leave the choice to you ("show me anything", "you pick", "surprise me", "give me a tour", "keep going" on a tour) and when they ask to see my projects or work in general ("let\'s look at the projects", "show me your work"). Say one thing about the stop, then what comes after it as a statement ("Next up is <after>; just say next.")',
+      description: 'Take the visitor to the next stop of a tour of my best Client & Live Products that they have not been taken to yet in this conversation. Use it when they leave the choice to you ("show me anything", "you pick", "surprise me", "give me a tour", "keep going" on a tour) and when they ask to see my projects or work in general ("let\'s look at the projects", "show me your work"). Say one thing about the stop, then what comes after it as a statement ("Next up is <after>; just say next.")',
       inputSchema: z.object({}),
       execute: async () => {
-        const next = await nextTourStop(options.said ?? '', options.seen, options.page?.path);
+        if (movedPage) return { ok: true, note: `already moved to ${currentPath} this turn; stop calling navigation tools and describe what is on screen now.` };
+        const next = await nextTourStop(options.said ?? '', options.seen, currentPath);
         if (!next) return { ok: false, error: 'the tour is finished; offer a free call' };
+        recordMove(next.stop.path);
         emit({ kind: 'navigate', path: next.stop.path, label: `Open ${next.stop.title}`, go: true });
         return { ok: true, title: next.stop.title, about: next.stop.blurb, after: next.after?.title };
       },
@@ -455,6 +481,7 @@ export function makeTools(emit: (action: CopilotAction) => void, options: { canN
         if (!options.booking) return { ok: false, error: 'booking is only done on a call' };
         options.booking.set({ kind: 'booking', data: {} });
         // The contact page is where a call is booked: the page moves from here, not by the model remembering to.
+        recordMove('/contact');
         emit({ kind: 'navigate', path: '/contact', label: 'Contact page', go: true });
         return { ok: true, ...nextStep({}) };
       },

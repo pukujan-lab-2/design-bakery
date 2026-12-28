@@ -3,8 +3,10 @@ import { apiStatus, copilot, reportVoiceFailure, requestVoiceGrant, typedReply }
 import type { LocalAudioTrack, Room } from 'livekit-client';
 import { livePhrase } from './speechFollow';
 import { createSpokenGuide } from './spokenGuide';
-import { passageSchedule } from './citeRoute';
 import { isGoAhead } from './goAhead';
+
+const SPEECH_CHARS_PER_S = 14;
+const SPEECH_FALLBACK_MS = 450;
 import { noteActivity, pauseNudges, playSpokenReply, preloadHold, isNudge, resumeNudges, setCallOn, startHold, startNudges, startThinking, stopHold, stopNudges, withoutEcho, type Thinking } from './holdAudio';
 import { pickOrigin, type SkyOrigin } from './skyOrigin';
 
@@ -242,11 +244,20 @@ export const voice = {
       let utterance = 0;
       let clearCaption: ReturnType<typeof setTimeout> | undefined;
       let guide: ReturnType<typeof createSpokenGuide> | undefined;
-      let cues: Array<{ at: number; run: () => void }> = [];
+      let cues: Array<{ at: number; fired: boolean; run: () => void }> = [];
+      let cueTimers: Array<ReturnType<typeof setTimeout>> = [];
+      let visualsFallback: ReturnType<typeof setTimeout> | undefined;
+      let startVisuals: (() => void) | undefined;
       const stopGuidance = () => {
         guide?.stop();
         guide = undefined;
         cues = [];
+        for (const t of cueTimers) clearTimeout(t);
+        cueTimers = [];
+        clearTimeout(visualsFallback);
+        visualsFallback = undefined;
+        startVisuals = undefined;
+        copilot.stopSwipe();
         window.removeEventListener('wheel', stopGuidance);
         window.removeEventListener('touchstart', stopGuidance);
         window.removeEventListener('keydown', onScrollKey);
@@ -274,9 +285,15 @@ export const voice = {
             if (generation !== run || id !== utterance) break;
             text += delta;
             if (!text.trim()) continue;
+            startVisuals?.();
             const transcript = livePhrase(text);
             if (transcript !== state.transcript) set({ transcript });
-            while (cues.length && cues[0].at < text.length) cues.shift()?.run();
+            for (const cue of cues) {
+              if (!cue.fired && cue.at < text.length) {
+                cue.fired = true;
+                cue.run();
+              }
+            }
             guide?.progress(text);
           }
         } catch {
@@ -315,18 +332,45 @@ export const voice = {
         const steps = copilot.takeSteps();
         const citations = copilot.takeCites(answer);
         const summary = copilot.takeSwipe();
-        copilot.takeListScroll();
+        const shouldScrollList = copilot.takeListScroll();
         if (!answer) return '';
         for (const step of steps) {
-          cues.push({ at: step.at, run: () => { void copilot.go(step.path, { slow: true, agent: true }); } });
+          cues.push({ at: step.at, fired: false, run: () => { void copilot.go(step.path, { slow: true, agent: true }); } });
         }
-        if (summary.length) citations.push(...passageSchedule(answer, summary));
-        for (const { cite, at } of citations) {
-          cues.push({ at, run: () => { void copilot.citeFor(cite, 3500); } });
+        for (const { cite, at, hold } of citations) {
+          const dwellMs = Math.max(3500, Math.round((hold / SPEECH_CHARS_PER_S) * 1000));
+          cues.push({ at, fired: false, run: () => { void copilot.citeFor(cite, dwellMs); } });
         }
         cues.sort((a, b) => a.at - b.at);
-        // Explicit navigation has priority. Otherwise follow the spoken subject on the current page.
-        if (!cues.length) guide = createSpokenGuide();
+        let visualsStarted = false;
+        const runVisualsOnce = () => {
+          if (visualsStarted || generation !== run) return;
+          visualsStarted = true;
+          clearTimeout(visualsFallback);
+          visualsFallback = undefined;
+          startVisuals = undefined;
+          if (summary.length) {
+            copilot.swipe(answer, summary, SPEECH_CHARS_PER_S);
+          } else if (shouldScrollList) {
+            const ms = Math.min(Math.max((answer.length / SPEECH_CHARS_PER_S) * 1000, 5000), 22_000);
+            if (!copilot.showNamedCard(answer)) copilot.scrollList(ms);
+          }
+        };
+        if (summary.length || shouldScrollList) {
+          startVisuals = runVisualsOnce;
+          visualsFallback = setTimeout(runVisualsOnce, SPEECH_FALLBACK_MS);
+        }
+        for (const cue of cues) {
+          const delayMs = Math.round(SPEECH_FALLBACK_MS + (cue.at / SPEECH_CHARS_PER_S) * 1000);
+          cueTimers.push(setTimeout(() => {
+            if (!cue.fired && generation === run) {
+              cue.fired = true;
+              cue.run();
+            }
+          }, delayMs));
+        }
+        // Explicit navigation/swiping has priority. Otherwise follow the spoken subject on the current page.
+        if (!summary.length && !shouldScrollList && !cues.length) guide = createSpokenGuide();
         window.addEventListener('wheel', stopGuidance, { passive: true });
         window.addEventListener('touchstart', stopGuidance, { passive: true });
         window.addEventListener('keydown', onScrollKey);

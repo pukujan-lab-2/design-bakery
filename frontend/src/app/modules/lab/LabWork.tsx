@@ -390,10 +390,11 @@ export function LabWork({ mode = 'home' }: { mode?: 'home' | 'page' } = {}) {
     setLane(next);
   };
 
-  // Let Moon (voice & chat) switch project categories or run the moon-swarm arrange view.
+  // Let Moon (voice & chat) switch project categories, toggle archive, or run the moon-swarm arrange view.
   useEffect(() => {
     return onUiControl('work', (action) => {
       if (action.lane) setLane(action.lane);
+      if (action.showArchive !== undefined) setShowArchive(action.showArchive);
       if (!isPage && (action.view === 'gallery' || action.view === 'shelf')) {
         window.setTimeout(() => carry.startArrange(action.view as WorkViewMode), action.lane ? 140 : 0);
       }

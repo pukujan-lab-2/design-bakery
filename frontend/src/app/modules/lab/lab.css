@@ -1681,6 +1681,18 @@ a.lab-chip--solid[data-agent-hover] {
   text-shadow: 0 0 12px rgb(11 11 10 / 0.9), 0 0 3px rgb(11 11 10 / 0.8);
 }
 
+/* Redesigned cards visibly lift and glow when Moon glides onto them before clicking. */
+.work-card:has(a[data-agent-hover]),
+.work-featured:has(a[data-agent-hover]),
+.ember-card:has(a[data-agent-hover]),
+.community-logo-card[data-agent-hover],
+.journal-card:has(a[data-agent-hover]) {
+  outline: 1.5px solid var(--lab-accent);
+  outline-offset: 2px;
+  transform: translateY(-2px);
+  transition: transform 0.25s ease, outline-color 0.25s ease;
+}
+
 /* The passage the agent has just quoted (copilot/quoteHighlight.ts). */
 ::highlight(agent-quote) {
   background-color: color-mix(in srgb, var(--lab-accent) 38%, transparent);

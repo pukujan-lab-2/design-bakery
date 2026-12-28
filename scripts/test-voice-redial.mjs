@@ -32,6 +32,7 @@ const modules = {
       on(event, fn) { this.handlers[event] = fn; return this; }
       emit(event, ...args) { this.handlers[event]?.(...args); }
       registerRpcMethod() {}
+      registerTextStreamHandler() {}
       async connect() {
         this.state = 'connected';
         if (globalThis.__agentJoins !== false) {
@@ -44,6 +45,8 @@ const modules = {
     }`,
   './store': `
     globalThis.__grants ??= 0;
+    export const apiStatus = () => undefined;
+    export const reportVoiceFailure = () => undefined;
     export const requestVoiceGrant = async () => { globalThis.__grants += 1; return { url: 'wss://x', token: 't' }; };
     export const typedReply = { hook: null };
     export const copilot = new Proxy({}, { get: () => () => undefined });`,
@@ -70,7 +73,7 @@ await writeFile(file, built.outputFiles[0].text);
 globalThis.__rooms = [];
 globalThis.__grants = 0;
 globalThis.__agentJoins = true;
-globalThis.window = {};
+globalThis.window = { addEventListener() {}, removeEventListener() {} };
 globalThis.AudioContext = class { resume() { return Promise.resolve(); } close() { return Promise.resolve(); } };
 const { voice, useVoice } = await import(pathToFileURL(file).href);
 

@@ -20,7 +20,12 @@ if (shots) mkdirSync(shots, { recursive: true });
 const fails = [];
 const ok = (cond, what) => { console.log(`${cond ? '✓' : '✗'} ${what}`); if (!cond) fails.push(what); };
 
-const browser = await chromium.launch({ headless: true });
+let browser;
+try {
+  browser = await chromium.launch({ headless: true });
+} catch {
+  browser = await chromium.launch({ headless: true, channel: 'chrome' });
+}
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 if (args.includes('--debug')) page.on('response', async (r) => { if (r.url().includes('/api/copilot/chat')) { const req = r.request().postDataJSON(); const body = await r.text(); console.log('  req', JSON.stringify(req.messages.at(-1).content).slice(0, 56), '| flow in', req.flow?.step ?? '-', '| out', body.split('\n').filter((l) => l.includes('"flow"')).map((l) => JSON.parse(l).flow?.step ?? 'null').join('') || '-'); } });
 await page.goto(`${web}/research`, { waitUntil: 'networkidle' });

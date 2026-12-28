@@ -12,6 +12,7 @@ import { getBlogByNumericId, listBlogPosts } from '../../services/lib/content/bl
 import { sectionsOfMarkdown, sectionsOfProject, type Section } from './sections.js';
 import { getCmsArray, getCmsObject } from '../../services/lib/content/cmsDocuments.js';
 import { loadProjectPosts } from '../commandCenter/projectPosts.js';
+import { CLIENT_PRODUCTS_ORDER } from './projectOrder.js';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const PORTFOLIO = path.join(REPO, 'frontend/src/app/portfolios/endtoend-engineer/engineering');
@@ -364,15 +365,25 @@ export async function siteBrief(): Promise<string> {
     for (const point of (job.highlights ?? []).slice(0, 2)) lines.push(`  - ${clip(point, 140)}`);
   }
   lines.push('', '## Skills', ...skills.map((group) => `- ${group.title}: ${group.skills.join(', ')}`));
-  lines.push('', '## Projects (slug | title | category | status)');
-  for (const p of projects) {
+  const clientSet = new Set<string>(CLIENT_PRODUCTS_ORDER);
+  const clientRank = new Map<string, number>(CLIENT_PRODUCTS_ORDER.map((t, i) => [t, i]));
+  const clientProjects = projects
+    .filter((p) => clientSet.has(p.title) || p.category === 'shipped')
+    .sort((a, b) => (clientRank.get(a.title) ?? CLIENT_PRODUCTS_ORDER.length) - (clientRank.get(b.title) ?? CLIENT_PRODUCTS_ORDER.length));
+  const internalProjects = projects.filter((p) => !clientProjects.includes(p));
+  const formatProject = (p: Project) => {
     lines.push(`- ${p.slug} | ${p.title} | ${p.category ?? ''} | ${p.status ?? ''}`);
     lines.push(`  ${clip(`${p.tagline}. ${p.description}`, 220)}`);
     if (p.outcome) lines.push(`  Outcome: ${clip(p.outcome, 200)}`);
     lines.push(`  Tech: ${p.tech.join(', ')}`);
     const links = (p.links ?? []).filter((link) => link.url && link.url !== '#');
     if (links.length) lines.push(`  Links: ${links.map((link) => `${link.label} ${link.url}`).join('; ')}`);
-  }
+  };
+  lines.push('', '## Projects (slug | title | category | status)');
+  lines.push('### Client & Live Products (lead with these for general visitors)');
+  for (const p of clientProjects) formatProject(p);
+  lines.push('', '### Developer Tools & Engineering Systems (show only when asked about dev tools, infrastructure, or engineering)');
+  for (const p of internalProjects) formatProject(p);
   lines.push('', '## Research papers (id | title | status | submitted). All are working papers unless status is approved.');
   for (const paper of papers) {
     lines.push(`- ${paper.id} | ${paper.title} | ${paper.status} | ${paper.submitted}`, `  ${clip(paper.abstract, 150)}`);
@@ -414,6 +425,34 @@ export async function sectionsForPath(pagePath: string): Promise<Section[] | nul
   if (/^\/work\/[^/]+$/.test(clean)) {
     const project = (await loadProjects()).find((p) => projectPath(p) === clean);
     return project ? sectionsOfProject(project) : null;
+  }
+  const community = /^\/community\/([^/]+)$/.exec(clean);
+  if (community) {
+    const org = (await loadCommunities()).find((c) => c.slug === community[1]);
+    if (!org) return null;
+    const out: Section[] = [];
+    if (org.linkedProjects.length) {
+      out.push({ id: 'linked-projects-heading', heading: 'Projects built or inspired together', level: 2, blocks: org.linkedProjects });
+    }
+    out.push({ id: 'org-stories-heading', heading: 'Events, demos & stories', level: 2, blocks: [org.summary] });
+    return out;
+  }
+  if (clean === '/people' || /^\/people\/([^/]+)$/.test(clean)) {
+    const slug = clean.split('/')[2];
+    const people = await loadPeople();
+    const person = slug ? people.find((m) => m.slug === slug) : people[0];
+    if (!person) return null;
+    const out: Section[] = [{ id: 'person-title', heading: person.name, level: 1, blocks: [person.role, person.bio] }];
+    if (slug === undefined || slug === 'pujan') {
+      const exp = await loadExperience();
+      out.push({
+        id: 'experience',
+        heading: 'Experience',
+        level: 2,
+        blocks: exp.experiences.map((job) => `${job.role}, ${job.company} (${job.period})`),
+      });
+    }
+    return out;
   }
   return null;
 }
