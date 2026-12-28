@@ -6,10 +6,13 @@
 
 export type RouteStep = { kind: 'page'; path: string; via?: string } | { kind: 'heading'; anchor: string };
 
-/** The list page a post, project or paper is reached through, as store.ts's detailParent. */
+/** The list page a post, project, paper, community, person or journal story is reached through, as store.ts's detailParent. */
 function listFor(path: string): string | undefined {
   if (/^\/blogs\/[^/]+$/.test(path)) return '/blogs';
-  if (/^\/work\/[^/]+$/.test(path)) return '/#work';
+  if (/^\/work\/[^/]+$/.test(path)) return '/work';
+  if (/^\/community\/[^/]+$/.test(path)) return '/community';
+  if (/^\/people\/[^/]+$/.test(path)) return '/people';
+  if (/^\/journal\/[^/]+\/[^/]+$/.test(path)) return '/journal';
   if (/^\/research\/papers\/[^/]+$/.test(path)) return '/research';
   return undefined;
 }

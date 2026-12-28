@@ -2,12 +2,12 @@
  * Moving through the site's lists, as data for the tools (tools.ts): the next or previous paper, post or project of the page the
  * visitor is on, and the next stop of a tour. The model decides when to call them; nothing here reads a visitor's words.
  */
-import { blogTime, loadBlogs, loadJournal, loadPapers, loadProjects, projectPath, type BlogSummary, type Paper, type Project } from './knowledge.js';
-import { orderProjectsForShowcase } from './projectOrder.js';
+import { blogTime, loadBlogs, loadCommunities, loadJournal, loadPapers, loadProjects, projectPath, type BlogSummary, type CommunitySummary, type Paper, type Project } from './knowledge.js';
+import { CLIENT_PRODUCTS_ORDER, DEV_TOOLS_ORDER, orderProjectsForShowcase } from './projectOrder.js';
 
-export type Stop = { path: string; title: string; kind: 'project' | 'paper' | 'blog' | 'journal'; blurb: string };
+export type Stop = { path: string; title: string; kind: 'project' | 'paper' | 'blog' | 'journal' | 'community'; blurb: string };
 type JournalItem = Awaited<ReturnType<typeof loadJournal>>[number];
-type Site = { projects: Project[]; papers: Paper[]; blogs: BlogSummary[]; journal: JournalItem[] };
+type Site = { projects: Project[]; papers: Paper[]; blogs: BlogSummary[]; journal: JournalItem[]; communities: CommunitySummary[] };
 
 const squash = (text: string) => Array.from(text, (c) => (c.trim() === '' ? ' ' : c)).join('').split(' ').filter(Boolean).join(' ');
 /** Without its closing punctuation. */
@@ -32,9 +32,15 @@ const projectBlurb = (p: Project, size: number) => [p.tagline, lead(p.descriptio
 const newestBlog = (blogs: BlogSummary[]) => [...blogs].sort((a, b) => blogTime(b) - blogTime(a))[0];
 const newestPaper = (papers: Paper[]) => [...papers].sort((a, b) => b.submitted.localeCompare(a.submitted))[0];
 
-async function site(includeJournal = false): Promise<Site> {
-  const [projects, papers, blogs, journal] = await Promise.all([loadProjects(), loadPapers(), loadBlogs(), includeJournal ? loadJournal() : Promise.resolve([])]);
-  return { projects, papers, blogs, journal };
+async function site(includeJournal = false, includeCommunities = false): Promise<Site> {
+  const [projects, papers, blogs, journal, communities] = await Promise.all([
+    loadProjects(),
+    loadPapers(),
+    loadBlogs(),
+    includeJournal ? loadJournal() : Promise.resolve([]),
+    includeCommunities ? loadCommunities() : Promise.resolve([]),
+  ]);
+  return { projects, papers, blogs, journal, communities };
 }
 
 const journalPath = (item: JournalItem) => ({
@@ -44,15 +50,28 @@ const journalPath = (item: JournalItem) => ({
   blurb: lead(item.summary || item.body, 120),
 });
 
-/** The tour, in order: shipped projects, the newest approved paper, the newest post, then the remaining projects. */
+function clientProductsFirst(projects: Project[]): Project[] {
+  const rank = new Map<string, number>(CLIENT_PRODUCTS_ORDER.map((t, i) => [t, i]));
+  return [...projects]
+    .filter((p) => rank.has(p.title) || p.category === 'shipped')
+    .sort((a, b) => (rank.get(a.title) ?? CLIENT_PRODUCTS_ORDER.length) - (rank.get(b.title) ?? CLIENT_PRODUCTS_ORDER.length));
+}
+
+function devToolsOrdered(projects: Project[]): Project[] {
+  const rank = new Map<string, number>(DEV_TOOLS_ORDER.map((t, i) => [t, i]));
+  return [...projects]
+    .filter((p) => rank.has(p.title))
+    .sort((a, b) => (rank.get(a.title) ?? DEV_TOOLS_ORDER.length) - (rank.get(b.title) ?? DEV_TOOLS_ORDER.length));
+}
+
+/** The tour, in order: Client & Live Products first, then the newest approved paper and newest post. Never mixes internal dev tools into the default tour. */
 export function tourStops(s: Site): Stop[] {
   const asStop = (p: Project): Stop => ({ path: projectPath(p), title: p.title, kind: 'project', blurb: projectBlurb(p, 110) });
-  const stops = s.projects.filter((p) => p.category === 'shipped').map(asStop);
+  const stops = clientProductsFirst(s.projects).map(asStop);
   const paper = newestPaper(s.papers.filter((p) => p.status === 'approved'));
   if (paper) stops.push({ path: `/research/papers/${paper.id}`, title: paper.title, kind: 'paper', blurb: lead(paper.abstract, 120) });
   const blog = newestBlog(s.blogs);
   if (blog) stops.push({ path: `/blogs/${blog.id}`, title: blog.title, kind: 'blog', blurb: lead(blog.excerpt, 120) });
-  stops.push(...s.projects.filter((p) => p.category !== 'shipped').map(asStop));
   return stops;
 }
 
@@ -83,9 +102,31 @@ function listAround(s: Site, path: string): { items: Stop[]; at: number; noun: s
     const items = s.papers.map((p): Stop => ({ path: `/research/papers/${p.id}`, title: p.title, kind: 'paper', blurb: lead(p.abstract, 120) }));
     return { items, at: parts.length === 3 ? items.findIndex((i) => i.path === path.split('#')[0]) : -1, noun: 'paper', other: 'the blog or the projects' };
   }
-  if (top === 'work' && parts.length === 2) {
-    const items = orderProjectsForShowcase(s.projects).map((p): Stop => ({ path: projectPath(p), title: p.title, kind: 'project', blurb: projectBlurb(p, 100) }));
-    return { items, at: items.findIndex((i) => i.path === `/work/${parts[1]}`), noun: 'project', other: 'the research or the blog' };
+  if (top === 'work' && parts.length <= 2) {
+    const asStop = (p: Project): Stop => ({ path: projectPath(p), title: p.title, kind: 'project', blurb: projectBlurb(p, 100) });
+    if (parts.length === 1) {
+      return { items: clientProductsFirst(s.projects).map(asStop), at: -1, noun: 'project', other: 'the research or the blog' };
+    }
+    const slug = parts[1];
+    const current = s.projects.find((p) => p.slug === slug);
+    const inClient = current && (CLIENT_PRODUCTS_ORDER.includes(current.title as (typeof CLIENT_PRODUCTS_ORDER)[number]) || current.category === 'shipped');
+    const inDev = current && DEV_TOOLS_ORDER.includes(current.title as (typeof DEV_TOOLS_ORDER)[number]);
+    const ordered = inClient
+      ? clientProductsFirst(s.projects)
+      : inDev
+        ? devToolsOrdered(s.projects)
+        : orderProjectsForShowcase(s.projects);
+    const items = ordered.map(asStop);
+    return { items, at: items.findIndex((i) => i.path === `/work/${slug}`), noun: 'project', other: 'the research or the blog' };
+  }
+  if (top === 'community' && parts.length <= 2) {
+    const items = s.communities.map((c): Stop => ({
+      path: `/community/${c.slug}`,
+      title: c.name,
+      kind: 'community',
+      blurb: lead(c.shortLine || c.summary, 120),
+    }));
+    return { items, at: parts.length === 2 ? items.findIndex((i) => i.path === `/community/${parts[1]}`) : -1, noun: 'organization', other: 'the projects or the Journal' };
   }
   if (top === 'blogs' && parts.length <= 2) {
     const items = s.blogs.map((b): Stop => ({ path: `/blogs/${b.id}`, title: b.title, kind: 'blog', blurb: lead(b.excerpt, 120) }));
@@ -104,7 +145,8 @@ function listAround(s: Site, path: string): { items: Stop[]; at: number; noun: s
 
 /** The item next to the page `path` in its list: `stop` to open, or `end` when there is none that way, or null when `path` is in no list. */
 export async function neighbour(path: string, dir: 1 | -1): Promise<{ stop: Stop; after?: Stop } | { end: string } | null> {
-  const list = listAround(await site(path.split('#')[0].startsWith('/journal')), path);
+  const clean = path.split('#')[0];
+  const list = listAround(await site(clean.startsWith('/journal'), clean.startsWith('/community')), path);
   if (!list || !list.items.length) return null;
   const to = list.at + dir;
   if (to < 0 || to >= list.items.length) {

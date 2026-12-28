@@ -119,10 +119,11 @@ export function sectionsOfMarkdown(markdown: string, options: { levels: number[]
   return sections;
 }
 
-/** A project page has four fixed sections; the last two exist only when the project has the content. */
-export function sectionsOfProject(project: Project & { stats?: Array<{ label: string }> }): Section[] {
+/** A project page has up to five fixed sections; optional ones exist only when the project has the content. */
+export function sectionsOfProject(project: Project & { stats?: Array<{ label: string }>; outcome?: string }): Section[] {
   const links = (project.links ?? []).filter((link) => link.url && link.url !== '#');
   const sections: Section[] = [{ id: 'what-it-is', heading: 'What it is', level: 2, blocks: [squash(project.description)] }];
+  if (project.outcome) sections.push({ id: 'outcome', heading: 'Outcome', level: 2, blocks: [squash(project.outcome)] });
   if (project.stats?.length) sections.push({ id: 'highlights', heading: 'Highlights', level: 2, blocks: project.stats.map((s) => squash(s.label)) });
   sections.push({ id: 'built-with', heading: 'Built with', level: 2, blocks: [squash(project.tech.join(', '))] });
   if (links.length) sections.push({ id: 'go-deeper', heading: 'Go deeper', level: 2, blocks: links.map((l) => squash(l.label)) });

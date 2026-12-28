@@ -82,6 +82,40 @@ const WITHIN_CATEGORY: Record<ProjectCategory, readonly string[]> = {
   client: [],
 };
 
+export const CLIENT_PRODUCTS_ORDER = [
+  'Maybe',
+  'NYC Map Agent',
+  'Riley',
+  'Global Risk Guide',
+  'Study OS',
+  'Maybe Home',
+  'Ekagajpatra',
+  'nextto.you',
+  'Kresilo',
+  'Precedent',
+] as const;
+
+export const DEV_TOOLS_ORDER = [
+  'Octo',
+  'PointDesk',
+  'Swarm Studio',
+  'Agent Custom Setup',
+  'Agent Stack Train',
+  'Owlswift UI',
+  'Inference Recommendation Engine',
+  'Eval Lab',
+] as const;
+
+export const ARCHIVE_LAB_TITLES = [
+  'Project Continuity Modules',
+  'Cortex',
+  'FOSSIL',
+  'ONI vs My Agent Ready Architecture',
+  'Orbitgraph',
+  'Voidfeed',
+  'Fluffy V4',
+] as const;
+
 export function isProjectCategory(value: string): value is ProjectCategory {
   return (PROJECT_CATEGORIES as readonly string[]).includes(value);
 }

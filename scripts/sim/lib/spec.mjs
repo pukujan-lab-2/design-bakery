@@ -13,12 +13,13 @@ export const VOICE_ONLY = [...BOOKING_TOOLS, 'not_for_me'];
 export const CHAT_ONLY = ['suggest_followups', 'book_call'];
 
 /** Tools that only read: they move no thread and show nothing, so two runs may differ in them and still agree (§8). */
-export const READ_ONLY = ['search_site', 'read_paper', 'read_blog', 'outline_passages', 'search_passages'];
+export const READ_ONLY = ['search_site', 'read_paper', 'read_blog', 'search_passages'];
 
 /** Which tools may produce each kind of action (INV-3). */
 export const ACTION_SOURCES = {
-  navigate: ['navigate', 'step_list', 'tour_next', 'tour_start', 'tour_back', 'tour_skip', 'tour_resume', 'booking_start'],
-  cite: ['cite_section', 'summarize_page', 'speak_summary'],
+  navigate: ['navigate', 'control_page', 'step_list', 'tour_next', 'tour_start', 'tour_back', 'tour_skip', 'tour_resume', 'booking_start'],
+  ui_control: ['control_page'],
+  cite: ['cite_section', 'summarize_page', 'outline_passages', 'speak_summary'],
   projects: ['show_projects'],
   link: ['share_link'],
   ask: ['suggest_followups'],

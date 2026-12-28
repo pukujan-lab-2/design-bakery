@@ -50,8 +50,19 @@ function aimPoint(rect: DOMRect) {
   return { x: rect.left + rect.width / 2, y };
 }
 
+function linkSelectorFor(path: string): HTMLElement | null {
+  const clean = path.replace(/"/g, '');
+  const exact = document.querySelector<HTMLElement>(`a[href="${clean}"]`);
+  if (exact) return exact;
+  if (clean.includes('?')) {
+    const base = clean.split('?')[0];
+    return document.querySelector<HTMLElement>(`a[href="${base}"]`);
+  }
+  return null;
+}
+
 function visibleLinkFor(path: string): HTMLElement | null {
-  const link = document.querySelector<HTMLElement>(`a[href="${path.replace(/"/g, '')}"]`);
+  const link = linkSelectorFor(path);
   if (!link) return null;
   const rect = link.getBoundingClientRect();
   // A tall card counts as on screen when a part of it is where the cursor can aim, not only when all of it fits.
@@ -140,11 +151,11 @@ export const agentCursor = {
   async pointAtLinkFor(path: string) {
     const motion = motionGeneration;
     clearTimeout(hideTimer);
-    const found = document.querySelector<HTMLElement>(`a[href="${path.replace(/"/g, '')}"]`);
+    const found = linkSelectorFor(path);
     // A page that is still scrolling or laying out moves its links: wait for the one we want to hold still before aiming.
     if (found) await settle(found);
     if (motion !== motionGeneration) return;
-    const link = visibleLinkFor(path);
+    const link = visibleLinkFor(path) ?? (found && found.closest('header, nav') ? found : null);
     const rect0 = link?.getBoundingClientRect();
     appear(rect0 ? aimPoint(rect0) : { x: window.innerWidth * 0.62, y: window.innerHeight * 0.5 });
     if (!state.visible) set({ x: window.innerWidth * 0.72, y: window.innerHeight * 0.62 });

@@ -287,7 +287,10 @@ function flushText(id: number) {
 /** The list page a detail page belongs to, or null for any other path. */
 function detailParent(path: string): string | null {
   if (/^\/blogs\/[^/]+$/.test(path)) return '/blogs';
-  if (/^\/work\/[^/]+$/.test(path)) return '/#work';
+  if (/^\/work\/[^/]+$/.test(path)) return '/work';
+  if (/^\/community\/[^/]+$/.test(path)) return '/community';
+  if (/^\/people\/[^/]+$/.test(path)) return '/people';
+  if (/^\/journal\/[^/]+\/[^/]+$/.test(path)) return '/journal';
   if (/^\/research\/papers\/[^/]+$/.test(path)) return '/research';
   return null;
 }
@@ -342,7 +345,12 @@ async function journey(path: string, aloud = false) {
     const hash = list.split('#')[1];
     for (let tries = 0; move === moveGeneration && tries < 25 && hash && !document.getElementById(hash); tries += 1) await pause(120);
     if (move !== moveGeneration) return;
-    card = await linkFor(path);
+    card = await linkFor(path, list === '/work' ? 600 : 3000);
+    if (!card && list === '/work' && move === moveGeneration) {
+      // Dev tools and archive items live behind the Developer Tools tab (and optional archive toggle) on /work.
+      dispatchUiControl({ kind: 'ui_control', target: 'work', lane: 'devtools', showArchive: true });
+      card = await linkFor(path, 2500);
+    }
     if (move !== moveGeneration) return;
   }
   if (!card) {
@@ -428,14 +436,23 @@ async function showCards(slugs: string[]) {
   const move = moveGeneration;
   const paths = slugs.map((slug) => `/work/${slug}`);
   agentCursor.release(25_000);
-  if (!document.querySelector(`a[href="${paths[0]}"]`)) await copilot.go('/#work', { slow: true, agent: true });
+  if (!document.querySelector(`a[href="${paths[0]}"]`)) await copilot.go('/work', { slow: true, agent: true });
   if (move !== moveGeneration) return;
-  const cards: HTMLElement[] = [];
-  for (const path of paths) {
-    const card = await linkFor(path, cards.length ? 0 : 3000);
-    if (move !== moveGeneration) return;
-    if (card) cards.push(card);
+  const findAll = async (waitMs: number) => {
+    const found: HTMLElement[] = [];
+    for (const path of paths) {
+      const card = await linkFor(path, found.length ? 0 : waitMs);
+      if (move !== moveGeneration) return [];
+      if (card) found.push(card);
+    }
+    return found;
+  };
+  let cards = await findAll(800);
+  if (!cards.length && move === moveGeneration) {
+    dispatchUiControl({ kind: 'ui_control', target: 'work', lane: 'devtools', showArchive: true });
+    cards = await findAll(2500);
   }
+  if (move !== moveGeneration) return;
   // Top to bottom, so the page only ever scrolls down.
   cards.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
   if (!cards.length) return;
@@ -533,16 +550,31 @@ let listMove = false;
 
 /** On a list page: scroll to the card the answer names and sit beside its title. False when it names none on the page. */
 function showNamedCard(answer: string): boolean {
-  const links = [...document.querySelectorAll<HTMLAnchorElement>('a[href^="/work/"], a[href^="/blogs/"], a[href^="/research/papers/"], a[href^="/community/"], a[href^="/people/"], a[href^="/journal/"]')];
-  const cards = links.map((link) => ({ link, heading: link.querySelector<HTMLElement>('h2, h3, h4') }));
+  const rawLinks = [...document.querySelectorAll<HTMLAnchorElement>('a[href^="/work/"], a[href^="/blogs/"], a[href^="/research/papers/"], a[href^="/community/"], a[href^="/people/"], a[href^="/journal/"]')];
+  const byHref = new Map<string, { link: HTMLAnchorElement; heading: HTMLElement | null }>();
+  for (const link of rawLinks) {
+    const href = link.getAttribute('href') ?? '';
+    if (!href) continue;
+    const heading =
+      link.querySelector<HTMLElement>('h2, h3, h4') ??
+      link.closest<HTMLElement>('h2, h3, h4') ??
+      link.closest<HTMLElement>('article, li')?.querySelector<HTMLElement>('h2, h3, h4') ??
+      null;
+    const existing = byHref.get(href);
+    if (!existing || (!existing.heading && heading)) {
+      byHref.set(href, { link, heading });
+    }
+  }
+  const cards = [...byHref.values()];
   const at = namedCard(answer, cards.map((card) => ({ title: card.heading?.textContent ?? '' })));
   if (at < 0) return false;
   const { link, heading } = cards[at];
+  const target = link.closest<HTMLElement>('article, li') ?? link;
   stopSwipe?.();
-  const seconds = scrollStageToElement(link, { slow: true, offset: -Math.max(132, Math.round(window.innerHeight * 0.2)) });
-  if (seconds > 0) agentCursor.startScroll(link.getBoundingClientRect().top > 0 ? 'down' : 'up', seconds * 1000);
+  const seconds = scrollStageToElement(target, { slow: true, offset: -Math.max(132, Math.round(window.innerHeight * 0.2)) });
+  if (seconds > 0) agentCursor.startScroll(target.getBoundingClientRect().top > 0 ? 'down' : 'up', seconds * 1000);
   const move = moveGeneration;
-  window.setTimeout(() => { if (move === moveGeneration) void agentCursor.perch(heading ?? link); }, seconds * 1000 + 150);
+  window.setTimeout(() => { if (move === moveGeneration) void agentCursor.perch(heading ?? target); }, seconds * 1000 + 150);
   agentCursor.release(Math.max(8000, (answer.length / 14) * 1000 + 3000));
   return true;
 }
