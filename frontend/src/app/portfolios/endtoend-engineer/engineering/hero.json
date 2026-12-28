@@ -1,8 +1,8 @@
 {
-  "badge": "AI PRODUCT ENGINEER · ONE-PERSON STUDIO · RESEARCH TO PRODUCTION",
-  "titleLine1": "I build AI products that answer questions, hold a conversation and get the job done, and I have them live within weeks.",
+  "badge": "INDEPENDENT AI PRODUCT & ENGINEERING STUDIO · RESEARCH TO PRODUCTION",
+  "titleLine1": "We build AI products that answer questions, hold a conversation and get the job done, and we have them live within weeks.",
   "titleLine2": "Live voice agents · Answers from your own documents · A working demo in a week",
-  "description": "I research the problem, design it, build the whole stack, deploy it on servers I run and watch it once people use it. Recent work: a voice helper that fills in a website form with you on a call, a chat and voice map of New York, an answer engine that only cites sources it actually retrieved, and the self-hosted data platform they all run on.",
+  "description": "We research the problem, design it, build the whole stack, deploy it on servers we run and watch it once people use it. Recent work: a voice helper that fills in a website form with you on a call, a chat and voice map of New York, an answer engine that only cites sources it actually retrieved, and the self-hosted data platform they all run on.",
   "primaryCtaLabel": "See the work",
   "stats": [
     {"label": "Awards Won", "value": "6", "projectId": 2}

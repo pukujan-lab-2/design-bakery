@@ -44,7 +44,7 @@ export function MiniCopilot({ onRestore, onClose }: { onRestore: () => void; onC
       <TurnstileSlot />
       <form className="cp-mini-form" onSubmit={submit}>
         <label htmlFor="cp-ask-mini" className="sr-only">
-          Ask about my work
+          Ask about our work
         </label>
         <input
           id="cp-ask-mini"
@@ -53,7 +53,7 @@ export function MiniCopilot({ onRestore, onClose }: { onRestore: () => void; onC
           maxLength={2000}
           enterKeyHint="send"
           autoComplete="off"
-          placeholder={messages.length ? 'Ask a follow-up…' : 'Ask about my work…'}
+          placeholder={messages.length ? 'Ask a follow-up…' : 'Ask about our work…'}
           onChange={(event) => copilot.setDraft(event.target.value)}
         />
         {busy ? (

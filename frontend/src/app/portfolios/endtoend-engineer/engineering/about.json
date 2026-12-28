@@ -1,12 +1,12 @@
 {
   "headingLeft": "ABOUT",
-  "headingRight": "ME",
+  "headingRight": "US",
   "portraitUrl": "https://i.imgur.com/umGE4Kd.jpeg",
-  "roleTitle": "I take a product from the first question to running in production.",
+  "roleTitle": "We take a product from the first question to running in production.",
   "paragraphs": [
-    "I'm Pujan Bajracharya, an AI product engineer. I run Design Bakery as a one-person studio. I research the problem, design the screens, build the front end, back end and AI, deploy it on servers I run, and keep watching it after launch.",
-    "It all runs on infrastructure I built: Octo, a self-hosted data platform that gives every project its own database, files and search; a server that deploys straight from GitHub; and traces and evals on every agent. You get a working product, not a prototype that needs another team to finish it.",
-    "I also build the tools that let one person move this fast: a coordination pack so several coding agents can work on one repository, a video studio that agents can drive, and a lab that checks AI judges against real answer keys."
+    "Design Bakery is an independent AI product and engineering studio founded and led by Pujan Bajracharya. We research the problem, design the screens, build the front end, back end and AI, deploy it on servers we run, and keep watching it after launch.",
+    "It all runs on infrastructure we built: Octo, a self-hosted data platform that gives every project its own database, files and search; a server that deploys straight from GitHub; and traces and evals on every agent. You get a working product, not a prototype that needs another team to finish it.",
+    "We also build the tools that let a lean studio move this fast: a coordination pack so several coding agents can work on one repository, a video studio that agents can drive, and a lab that checks AI judges against real answer keys."
   ],
   "highlights": [
     {
@@ -34,15 +34,15 @@
       "color": "#F97316"
     }
   ],
-  "callout": "You pay for an outcome at a fixed price, not for hours. Hiring? I fit forward-deployed and founding engineer roles: close to the customer, and responsible for the product end to end.",
+  "callout": "You pay for an outcome at a fixed price, not for hours. Looking for a build partner or founding-level engineering help? We stay close to the customer and own the product end to end.",
   "impact": [
     {
       "value": "100M+",
-      "label": "people served by my production platforms across hosted platforms, SaaS and design and development tools"
+      "label": "people served by production platforms our founder built across hosted platforms, SaaS and design and development tools"
     },
     {
       "value": "35,000+",
-      "label": "registered users on Ekagajpatra, the civic-tech platform I led"
+      "label": "registered users on Ekagajpatra, the civic-tech platform Pujan led"
     },
     {
       "value": "85% faster",
@@ -62,8 +62,8 @@
     }
   ],
   "aiSection": {
-    "kicker": "WHAT I CAN DO WITH AI",
-    "headline": "What I can do with AI.",
+    "kicker": "WHAT WE BUILD WITH AI",
+    "headline": "What we build with AI.",
     "items": [
       {
         "title": "Put a voice agent on a real phone line",
@@ -75,7 +75,7 @@
       },
       {
         "title": "Measure AI before you trust it",
-        "desc": "Evals, golden datasets and AI judges checked against real answer keys. In Eval Lab the same model scored 84.5% or 97.4% depending only on how it was asked, so I test the whole setup, not just the model."
+        "desc": "Evals, golden datasets and AI judges checked against real answer keys. In Eval Lab the same model scored 84.5% or 97.4% depending only on how it was asked, so we test the whole setup, not just the model."
       },
       {
         "title": "Fast enough to talk to",
@@ -87,7 +87,7 @@
       },
       {
         "title": "Ship it and keep it running",
-        "desc": "Discovery to production in weeks, on infrastructure I built: Octo gives every project its own database, files and search, and a merge deploys itself through Komodo."
+        "desc": "Discovery to production in weeks, on infrastructure we built: Octo gives every project its own database, files and search, and a merge deploys itself through Komodo."
       }
     ]
   }

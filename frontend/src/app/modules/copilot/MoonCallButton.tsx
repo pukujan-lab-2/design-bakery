@@ -21,7 +21,7 @@ export function MoonCallButton() {
       className="cp-call"
       data-status={status}
       data-nudge={nudge || undefined}
-      aria-label={idle ? 'Talk to AI Pujan by voice' : 'End voice call'}
+      aria-label={idle ? 'Talk to Design Bakery by voice' : 'End voice call'}
       onPointerEnter={() => { voice.preload(); if (idle) warmVoice(true); }}
       onPointerDown={() => { if (idle) warmVoice(true); }}
       onFocus={() => { voice.preload(); if (idle) warmVoice(true); }}

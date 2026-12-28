@@ -379,7 +379,7 @@ export const voice = {
       call.registerRpcMethod('copilot.greet', async (data) => {
         if (!(await fromAgent(data.callerIdentity))) throw new Error('Unrecognized voice participant');
         // `call` (the visitor's session) files the agent's spans under the same Phoenix session as this page's turns.
-        return JSON.stringify({ say: "Hi, I'm AI Pujan. Ask me about my work, my writing, or my research.", call: grant.call ?? '' });
+        return JSON.stringify({ say: "Hi, I'm Moon from Design Bakery. Ask me about our work, our writing, or our research.", call: grant.call ?? '' });
       });
       call.registerRpcMethod('copilot.turn', async (data) => {
         if (!isAgent(data.callerIdentity)) throw new Error('Unrecognized voice participant');

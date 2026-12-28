@@ -80,9 +80,9 @@ export function ConsultPage() {
     event.preventDefault();
     if (status === 'sending' || !messagesOpen) return;
     const missing = !name.trim()
-      ? 'Tell me your name.'
+      ? 'Tell us your name.'
       : !EMAIL_PATTERN.test(email.trim())
-      ? 'Enter an email address I can reply to.'
+      ? 'Enter an email address we can reply to.'
       : !message.trim()
         ? 'Write a short message first.'
         : '';
@@ -110,7 +110,7 @@ export function ConsultPage() {
         <header className="consult-head">
           <p className="consult-intro">Free 30-minute video consultations</p>
           <h1 className="consult-title">
-            Talk to <em>me.</em>
+            Talk to <em>us.</em>
           </h1>
         </header>
 
@@ -166,7 +166,7 @@ export function ConsultPage() {
                   onClick={() => setBooked(true)}
                 >
                   <span className="consult-tile-name">Book a free 30-minute call</span>
-                  <span className="consult-tile-hint">Pick a time that suits you. Opens my calendar.</span>
+                  <span className="consult-tile-hint">Pick a time that suits you. Opens our calendar.</span>
                 </a>
                 <button type="button" className="consult-tile" data-copilot-open onClick={askTheChat}>
                   <span className="consult-tile-name">Ask the AI right now</span>
@@ -193,7 +193,7 @@ export function ConsultPage() {
               </div>
               {booked && (
                 <p className="consult-note" role="status">
-                  My calendar opened in a new tab. Pick any slot and you are done.
+                  Our calendar opened in a new tab. Pick any slot and you are done.
                 </p>
               )}
             </div>
@@ -202,12 +202,12 @@ export function ConsultPage() {
           {step === 'message' && (
             <form className="consult-step" onSubmit={submit} noValidate>
               <h2 ref={headingRef} tabIndex={-1} className="consult-question">
-                Where should I reply?
+                Where should we reply?
               </h2>
 
               {status === 'sent' ? (
                 <div className="consult-result" role="status">
-                  <p>Message sent. I&apos;ll reply to your email.</p>
+                  <p>Message sent. We&apos;ll reply to your email.</p>
                   <button type="button" className="consult-again" onClick={() => setStatus('idle')}>
                     Send another message
                   </button>

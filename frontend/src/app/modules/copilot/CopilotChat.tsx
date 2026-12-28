@@ -363,7 +363,7 @@ export function CopilotChat({ variant }: { variant: 'hero' | 'dock' }) {
       <TurnstileSlot />
       <form className="lab-composer" onSubmit={submit} onClick={() => inputRef.current?.focus()}>
         <label htmlFor={id} className="sr-only">
-          Ask about my work
+          Ask about our work
         </label>
         <textarea
           id={id}

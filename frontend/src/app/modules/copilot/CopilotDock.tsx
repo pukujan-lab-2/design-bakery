@@ -255,7 +255,7 @@ export default function CopilotDock() {
             <span className="cp-nudge-spark cp-nudge-spark-1" aria-hidden="true" />
             <span className="cp-nudge-spark cp-nudge-spark-2" aria-hidden="true" />
             <span className="cp-nudge-spark cp-nudge-spark-3" aria-hidden="true" />
-            {unseen ? 'New reply' : messages.length ? 'Continue chat' : 'Ask me anything'}
+            {unseen ? 'New reply' : messages.length ? 'Continue chat' : 'Ask us anything'}
             <kbd className="cp-kbd">⌘K</kbd>
           </motion.button>
         )}

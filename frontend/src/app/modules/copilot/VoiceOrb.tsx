@@ -13,11 +13,11 @@ type Offset = { x: number; y: number };
 
 /** Warm-up lines typed while the call connects. They are not the agent's speech. */
 const WARM_UP_LINES = [
-  'Connecting now. Want to ask about my experience?',
-  'Curious about my projects? I can walk you through them.',
+  'Connecting now. Want to ask about our work?',
+  'Curious about our projects? I can walk you through them.',
   'Would you like to book a free consultation?',
-  'Did you know I offer managed AI copilots for individual websites?',
-  'Want to talk through a service?',
+  'Did you know we build managed AI copilots for live websites?',
+  'Want to talk through a project?',
 ];
 
 /** How long the orb waits after the visitor lets go before it drifts back to its edge. */

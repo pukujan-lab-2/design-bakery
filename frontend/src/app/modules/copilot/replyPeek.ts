@@ -5,7 +5,7 @@ import { useVoice } from './voice';
 /** The latest reply, flattened to one line, or what it is doing while the reply has no words yet. */
 export function previewOf(messages: CopilotMessage[]): string {
   const reply = [...messages].reverse().find((message) => message.role === 'assistant');
-  if (!reply) return 'Ask me anything about my work.';
+  if (!reply) return 'Ask anything about our work.';
   if (reply.text) return reply.text.replace(/\s+/g, ' ').trim();
   return reply.steps.length ? 'Looking that up…' : 'Thinking…';
 }

@@ -607,7 +607,7 @@ export default function MoonCursor({ peek = null }: { peek?: ReplyPeek | null })
         </AnimatePresence>
       </div>
       {/* Outside the body, so they follow the moon without its roll, squash and spin: a tilted bubble cannot be read. */}
-      {(agent.visible || voice.status === 'connected') && <span className="moon-label">AI Pujan</span>}
+      {(agent.visible || voice.status === 'connected') && <span className="moon-label">Design Bakery</span>}
       <div ref={anchorRef} className="moon-bubble-anchor">
       <AnimatePresence mode="wait" initial={false}>
         {bubble && (
