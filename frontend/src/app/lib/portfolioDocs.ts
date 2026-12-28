@@ -6,8 +6,21 @@ import { getAuthApiBaseUrl } from './adminToken';
  * Uses the configured API base in production and the same-origin Vite `/api/public` proxy in dev.
  * Resolved values are cached in memory for instant repeat route renders without hardcoded UI data.
  */
-function resolvePublicBase(): string | null {
-  return getAuthApiBaseUrl() ?? (import.meta.env.DEV ? '' : null);
+function resolvePublicBase(): string {
+  return getAuthApiBaseUrl() ?? '';
+}
+
+async function fetchJsonWithRetry<T>(url: string): Promise<T | null> {
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const res = await fetch(url);
+      if (res.ok) return (await res.json()) as T;
+    } catch {
+      // Transient network or deploy blip: retry once below.
+    }
+    if (attempt === 0) await new Promise((resolve) => window.setTimeout(resolve, 800));
+  }
+  return null;
 }
 
 const portfolioPending = new Map<string, Promise<unknown | null>>();
@@ -17,19 +30,16 @@ export function loadPortfolioDoc(collection: string): Promise<unknown | null> {
   const cached = portfolioPending.get(collection);
   if (cached) return cached;
   const base = resolvePublicBase();
-  const pending: Promise<unknown | null> =
-    base !== null
-      ? fetch(`${base}/api/public/portfolio/${encodeURIComponent(collection)}`)
-          .then((res) => (res.ok ? (res.json() as Promise<{ ok?: boolean; value?: unknown }>) : null))
-          .then((body) => {
-            if (body?.ok && body.value !== undefined && body.value !== null) {
-              portfolioResolved.set(collection, body.value);
-              return body.value;
-            }
-            return null;
-          })
-          .catch(() => null)
-      : Promise.resolve(null);
+  const pending: Promise<unknown | null> = fetchJsonWithRetry<{ ok?: boolean; value?: unknown }>(
+    `${base}/api/public/portfolio/${encodeURIComponent(collection)}`,
+  ).then((body) => {
+    if (body?.ok && body.value !== undefined && body.value !== null) {
+      portfolioResolved.set(collection, body.value);
+      return body.value;
+    }
+    portfolioPending.delete(collection);
+    return null;
+  });
   portfolioPending.set(collection, pending);
   return pending;
 }
@@ -63,20 +73,17 @@ export function loadOctoArray<T>(collectionKey: string): Promise<T[]> {
   const cached = arrayPending.get(collectionKey);
   if (cached) return cached as Promise<T[]>;
   const base = resolvePublicBase();
-  const pending: Promise<T[]> =
-    base !== null
-      ? fetch(`${base}/api/public/doc/${encodeURIComponent(collectionKey)}/array`)
-          .then((res) => (res.ok ? (res.json() as Promise<{ ok?: boolean; items?: unknown }>) : null))
-          .then((body) => {
-            const items = body?.ok && Array.isArray(body.items) ? (body.items as T[]) : [];
-            arrayResolved.set(collectionKey, items);
-            return items;
-          })
-          .catch(() => {
-            arrayResolved.set(collectionKey, []);
-            return [];
-          })
-      : Promise.resolve([]);
+  const pending: Promise<T[]> = fetchJsonWithRetry<{ ok?: boolean; items?: unknown }>(
+    `${base}/api/public/doc/${encodeURIComponent(collectionKey)}/array`,
+  ).then((body) => {
+    if (body?.ok && Array.isArray(body.items)) {
+      const items = body.items as T[];
+      arrayResolved.set(collectionKey, items);
+      return items;
+    }
+    arrayPending.delete(collectionKey);
+    return [];
+  });
   arrayPending.set(collectionKey, pending);
   return pending;
 }
@@ -113,24 +120,21 @@ export function loadOctoObject<T>(collectionKey: string): Promise<T | null> {
   const cached = objectPending.get(collectionKey);
   if (cached) return cached as Promise<T | null>;
   const base = resolvePublicBase();
-  const pending: Promise<T | null> =
-    base !== null
-      ? fetch(`${base}/api/public/doc/${encodeURIComponent(collectionKey)}/object`)
-          .then((res) => (res.ok ? (res.json() as Promise<{ ok?: boolean; item?: unknown }>) : null))
-          .then((body) => {
-            const raw = body?.ok ? body.item : null;
-            const item =
-              raw && typeof raw === 'object' && Object.keys(raw as Record<string, unknown>).length > 0
-                ? (raw as T)
-                : null;
-            objectResolved.set(collectionKey, item);
-            return item;
-          })
-          .catch(() => {
-            objectResolved.set(collectionKey, null);
-            return null;
-          })
-      : Promise.resolve(null);
+  const pending: Promise<T | null> = fetchJsonWithRetry<{ ok?: boolean; item?: unknown }>(
+    `${base}/api/public/doc/${encodeURIComponent(collectionKey)}/object`,
+  ).then((body) => {
+    if (body?.ok) {
+      const raw = body.item;
+      const item =
+        raw && typeof raw === 'object' && Object.keys(raw as Record<string, unknown>).length > 0
+          ? (raw as T)
+          : null;
+      objectResolved.set(collectionKey, item);
+      return item;
+    }
+    objectPending.delete(collectionKey);
+    return null;
+  });
   objectPending.set(collectionKey, pending);
   return pending;
 }

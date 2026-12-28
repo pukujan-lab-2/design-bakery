@@ -1953,7 +1953,8 @@ html[data-mood='midnight'] .work-tabs-row {
 
 @media (max-width: 760px) {
   .work-tabs-row {
-    position: static;
+    position: relative;
+    z-index: 2;
     top: auto;
     background: transparent;
     backdrop-filter: none;
