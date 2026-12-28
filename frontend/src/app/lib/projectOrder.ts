@@ -51,23 +51,44 @@ const CATEGORY_RANK: Record<ProjectCategory, number> = {
  */
 const ALL_LEAD_TITLES = [
   'Maybe',
-  'Maybe Home',
-  'Riley',
-  'Swarm Studio',
   'NYC Map Agent',
-  'Octo',
-  'Ekagajpatra',
+  'Riley',
+  'Global Risk Guide',
   'Study OS',
-  'Agent Custom Setup',
-  'Eval Lab',
+  'Maybe Home',
+  'Ekagajpatra',
+  'nextto.you',
+  'Kresilo',
   'Precedent',
+  'Octo',
+  'PointDesk',
+  'Swarm Studio',
+  'Agent Custom Setup',
+  'Agent Stack Train',
+  'Owlswift UI',
+  'Eval Lab',
 ];
 
 const WITHIN_CATEGORY: Record<ProjectCategory, readonly string[]> = {
-  shipped: ['Maybe', 'Maybe Home', 'Riley', 'Swarm Studio', 'NYC Map Agent', 'Ekagajpatra', 'Study OS', 'Precedent'],
+  shipped: [
+    'Maybe',
+    'NYC Map Agent',
+    'Riley',
+    'Global Risk Guide',
+    'Study OS',
+    'Maybe Home',
+    'Ekagajpatra',
+    'nextto.you',
+    'Kresilo',
+    'Precedent',
+  ],
   systems: [
     'Octo',
+    'PointDesk',
+    'Swarm Studio',
     'Agent Custom Setup',
+    'Agent Stack Train',
+    'Owlswift UI',
     'Cortex',
     'Project Continuity Modules',
     'ONI vs My Agent Ready Architecture',
@@ -80,6 +101,68 @@ const WITHIN_CATEGORY: Record<ProjectCategory, readonly string[]> = {
   experiments: ['Orbitgraph', 'Fluffy V4', 'Voidfeed'],
   client: [],
 };
+
+/** Curated top-level lanes separating realistic client products, original dev tools, and open-source work. */
+export const SHOWCASE_LANES = ['products', 'devtools', 'opensource'] as const;
+export type ShowcaseLane = (typeof SHOWCASE_LANES)[number];
+
+export const SHOWCASE_LANE_META: Record<ShowcaseLane, { label: string; shortLabel: string; description: string }> = {
+  products: {
+    label: 'Client & Live Products',
+    shortLabel: 'Products',
+    description: 'Real-world apps and client-ready AI products live on the web today.',
+  },
+  devtools: {
+    label: 'Developer Tools',
+    shortLabel: 'Dev Tools',
+    description: 'Original infrastructure, desktop tools, and agent systems built in-house.',
+  },
+  opensource: {
+    label: 'Open-Source Contributions',
+    shortLabel: 'Open Source',
+    description: 'Pull requests and fixes contributed to external open-source projects.',
+  },
+};
+
+export const FEATURED_BY_LANE: Record<ShowcaseLane, string> = {
+  products: 'Maybe',
+  devtools: 'Octo',
+  opensource: 'Hermes Agent',
+};
+
+export const CLIENT_PRODUCTS_ORDER = [
+  'Maybe',
+  'NYC Map Agent',
+  'Riley',
+  'Global Risk Guide',
+  'Study OS',
+  'Maybe Home',
+  'Ekagajpatra',
+  'nextto.you',
+  'Kresilo',
+  'Precedent',
+] as const;
+
+export const DEV_TOOLS_ORDER = [
+  'Octo',
+  'PointDesk',
+  'Swarm Studio',
+  'Agent Custom Setup',
+  'Agent Stack Train',
+  'Owlswift UI',
+  'Inference Recommendation Engine',
+  'Eval Lab',
+] as const;
+
+export const ARCHIVE_LAB_TITLES = [
+  'Project Continuity Modules',
+  'Cortex',
+  'FOSSIL',
+  'ONI vs My Agent Ready Architecture',
+  'Orbitgraph',
+  'Voidfeed',
+  'Fluffy V4',
+] as const;
 
 export function isProjectCategory(value: string): value is ProjectCategory {
   return (PROJECT_CATEGORIES as readonly string[]).includes(value);

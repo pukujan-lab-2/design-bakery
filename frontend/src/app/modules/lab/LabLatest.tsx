@@ -1,27 +1,18 @@
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type DragEvent,
-  type KeyboardEvent,
-  type MouseEvent,
-  type PointerEvent,
-  type WheelEvent,
-} from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useReducedMotion } from 'motion/react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { useBlogCategories, useBlogData } from '@/modules/blog/data/blogData';
 import { resolveBlogCategoryId } from '@/modules/blog/lib/blogCategoryNav';
 import { usePortfolio } from '@/portfolios/PortfolioContext';
 import { firstJournalPhoto } from '../../lib/journalBody';
 import { useProjectPosts } from '../../lib/projectPosts';
 import { blogToFeedItem, projectPostToFeedItem, sectionOf, type FeedItem } from '../../lib/latestFeed';
+import { useCommunities, findCommunityForMention, type CommunityRecord } from '../community/communityData';
+import { onUiControl } from '../copilot/uiControl';
 import './latest.css';
+import '../community/community.css';
 
-type DeckTopicId = 'releases' | 'writing' | 'events' | 'news';
-
-const DECK_LIMIT = 8;
+type PulseTopicId = 'pulse' | 'events' | 'writing' | 'releases' | 'news';
 
 const WRITING_COVERS = [
   '/lab/writing/writing-01.jpg',
@@ -34,53 +25,145 @@ const WRITING_COVERS = [
   '/lab/writing/writing-08.jpg',
 ] as const;
 
-const formatItemDate = (at: number): string => {
+const COLLAGE_LIMIT = 6;
+
+function formatItemDate(at: number): string {
   if (!at) return '';
   const d = new Date(at);
   if (Number.isNaN(d.getTime())) return '';
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
-};
+}
 
-function DeckCardMedia({ item }: { item: FeedItem }) {
+function PulseCardLink({ item, className, children }: { item: FeedItem; className: string; children: React.ReactNode }) {
+  if (!item.href) return <div className={className}>{children}</div>;
+  if (item.external) {
+    return (
+      <a className={className} href={item.href} target="_blank" rel="noopener noreferrer">
+        {children}
+      </a>
+    );
+  }
   return (
-    <figure className="latest-media">
-      {item.imageUrl ? (
-        <img src={item.imageUrl} alt="" loading="lazy" decoding="async" draggable={false} />
-      ) : (
-        <span className="latest-poster" aria-hidden="true">
-          {item.tag}
-        </span>
-      )}
-      <span className="latest-tag lab-mono">{item.tag}</span>
-    </figure>
+    <Link className={className} to={item.href}>
+      {children}
+    </Link>
   );
 }
 
-function DeckCardBody({ item, index }: { item: FeedItem; index: number }) {
+function MentionPills({
+  mentions,
+  communities,
+  limit = 2,
+}: {
+  mentions?: FeedItem['mentions'];
+  communities: CommunityRecord[];
+  limit?: number;
+}) {
+  // Show only organizations and business entities on the homepage (never individual people).
+  const list = (mentions ?? [])
+    .filter((m) => m?.name && m.kind === 'partner')
+    .slice(0, limit);
+  if (!list.length) return null;
   return (
-    <>
-      <DeckCardMedia item={item} />
-      <div className="latest-content">
-        <div className="latest-meta">
-          <p className="latest-type lab-mono">{item.type}</p>
-          <span className="latest-num lab-mono">{String(index + 1).padStart(2, '0')}</span>
-        </div>
-        <h3 className="latest-title">{item.title}</h3>
+    <div className="ember-mentions">
+      {list.map((org) => {
+        const curated = findCommunityForMention(communities, org);
+        if (curated) {
+          return (
+            <Link key={`${org.name}-${curated.slug}`} to={`/community/${curated.slug}`} className="ember-mention">
+              {org.name}
+            </Link>
+          );
+        }
+        return org.url ? (
+          <a
+            key={`${org.name}-${org.url}`}
+            href={org.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ember-mention"
+          >
+            {org.name}
+          </a>
+        ) : (
+          <span key={org.name} className="ember-mention">
+            {org.name}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+function EmberPhotoCard({
+  item,
+  communities,
+  variant = 'standard',
+  mentionLimit = 2,
+}: {
+  item: FeedItem;
+  communities: CommunityRecord[];
+  variant?: 'lead' | 'tall' | 'offset' | 'standard';
+  mentionLimit?: number;
+}) {
+  const dateLabel = formatItemDate(item.at);
+  const cls = [
+    'ember-card',
+    variant === 'lead' ? 'ember-card--lead' : '',
+    variant === 'tall' ? 'ember-card--tall' : '',
+    variant === 'offset' ? 'ember-card--offset' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  return (
+    <article className={cls}>
+      <PulseCardLink item={item} className="ember-card-hit">
+        {item.imageUrl ? (
+          <img className="ember-card-img" src={item.imageUrl} alt="" loading="lazy" decoding="async" />
+        ) : (
+          <div className="ember-card-poster" aria-hidden="true">
+            <span>{item.tag}</span>
+          </div>
+        )}
+        <span className="ember-card-scrim" aria-hidden="true" />
+      </PulseCardLink>
+
+      <div className="ember-card-top">
+        <span className="ember-tag">{item.type}</span>
+        {dateLabel ? <span className="ember-date">{dateLabel}</span> : null}
       </div>
-    </>
+
+      <div className="ember-card-overlay">
+        <h3 className={`ember-card-title${variant === 'lead' ? ' ember-card-title--lead' : ''}`}>
+          <PulseCardLink item={item} className="ember-title-link">
+            {item.title}
+          </PulseCardLink>
+        </h3>
+        <MentionPills mentions={item.mentions} communities={communities} limit={mentionLimit} />
+      </div>
+    </article>
   );
 }
 
 /**
- * Homepage Latest catalogue (Obvious.com-inspired 3D perspective draggable card deck + topic switcher):
- * keeps Portfolio, Writing, and Journal distinct while showcasing Releases, Writing, Events, and News.
+ * Warm dark ember chapter on the homepage: sticky editorial intro + hairline filters on the left,
+ * staggered full-bleed dark photo frames on the right, keeping events and community stories moody
+ * and cohesive with Design Bakery's dark identity.
  */
 export function LabLatest() {
-  const reduceMotion = useReducedMotion();
   const { blogs } = useBlogData();
   const categories = useBlogCategories();
   const { posts } = useProjectPosts();
+  const { communities } = useCommunities();
   const { pathTo } = usePortfolio();
+  const [topic, setTopic] = useState<PulseTopicId>('pulse');
+
+  useEffect(() => {
+    return onUiControl('home_pulse', (action) => {
+      if (action.topic) setTopic(action.topic);
+    });
+  }, []);
 
   const buckets = useMemo(() => {
     const label = (category: string | undefined) => {
@@ -94,10 +177,10 @@ export function LabLatest() {
       .sort(byNewest)
       .map((item, index) => ({
         ...item,
-        imageUrl: WRITING_COVERS[index % WRITING_COVERS.length],
+        imageUrl: item.imageUrl || WRITING_COVERS[index % WRITING_COVERS.length],
       }));
 
-    const journalItems = (target: 'releases' | 'events' | 'news') =>
+    const journalItems = (target: 'events' | 'releases' | 'news') =>
       posts
         .filter((post) => sectionOf(post.kind) === target)
         .map((post) => {
@@ -109,377 +192,118 @@ export function LabLatest() {
         })
         .sort(byNewest);
 
-    const releasesAll = journalItems('releases');
     const eventsAll = journalItems('events');
+    const releasesAll = journalItems('releases');
     const newsAll = journalItems('news');
 
+    const pulseMix: FeedItem[] = [];
+    const pushUnique = (item: FeedItem | undefined) => {
+      if (item && !pulseMix.some((x) => x.key === item.key)) pulseMix.push(item);
+    };
+    pushUnique(eventsAll[0]);
+    pushUnique(eventsAll[1]);
+    pushUnique(writingAll[0]);
+    pushUnique(eventsAll[2]);
+    pushUnique(releasesAll[0]);
+    pushUnique(newsAll[0]);
+    for (const extra of [...eventsAll, ...writingAll, ...releasesAll, ...newsAll]) {
+      if (pulseMix.length >= COLLAGE_LIMIT) break;
+      pushUnique(extra);
+    }
+
+    const totalPulse = eventsAll.length + writingAll.length + releasesAll.length + newsAll.length;
     return [
-      { id: 'releases' as DeckTopicId, label: 'Releases', total: releasesAll.length, items: releasesAll.slice(0, DECK_LIMIT) },
-      { id: 'writing' as DeckTopicId, label: 'Writing', total: writingAll.length, items: writingAll.slice(0, DECK_LIMIT) },
-      { id: 'events' as DeckTopicId, label: 'Events', total: eventsAll.length, items: eventsAll.slice(0, DECK_LIMIT) },
-      { id: 'news' as DeckTopicId, label: 'News', total: newsAll.length, items: newsAll.slice(0, DECK_LIMIT) },
-    ].filter((b) => b.items.length > 0);
+      { id: 'pulse' as PulseTopicId, label: 'All', total: totalPulse, items: pulseMix.slice(0, COLLAGE_LIMIT) },
+      { id: 'events' as PulseTopicId, label: 'Events', total: eventsAll.length, items: eventsAll.slice(0, COLLAGE_LIMIT) },
+      { id: 'writing' as PulseTopicId, label: 'Writing', total: writingAll.length, items: writingAll.slice(0, COLLAGE_LIMIT) },
+      { id: 'releases' as PulseTopicId, label: 'Releases', total: releasesAll.length, items: releasesAll.slice(0, COLLAGE_LIMIT) },
+      { id: 'news' as PulseTopicId, label: 'News', total: newsAll.length, items: newsAll.slice(0, COLLAGE_LIMIT) },
+    ].filter((b) => b.id === 'pulse' || b.items.length > 0);
   }, [blogs, categories, posts, pathTo]);
 
-  const [topic, setTopic] = useState<DeckTopicId>('releases');
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [dragPos, setDragPos] = useState<number | null>(null);
-  const [isDragging, setIsDragging] = useState(false);
-  const userPickedRef = useRef(false);
-  const suppressClickRef = useRef(false);
-  const wheelPosRef = useRef<number | null>(null);
-  const wheelTimerRef = useRef<number | null>(null);
-  const gestureRef = useRef<{
-    pointerId: number;
-    startX: number;
-    startY: number;
-    startPos: number;
-    currentPos: number;
-    lastX: number;
-    lastTime: number;
-    velocity: number;
-    axis: 'x' | 'y' | null;
-    captured: boolean;
-  } | null>(null);
-
-  const firstTopicId = buckets[0]?.id;
   const activeBucket = buckets.find((b) => b.id === topic) ?? buckets[0];
+  if (!activeBucket || !activeBucket.items.length) return null;
 
-  useEffect(() => {
-    if (!firstTopicId) return;
-    // Before the visitor picks a tab, default to the lead bucket (Releases) as soon as project posts finish loading.
-    if ((!userPickedRef.current && topic !== firstTopicId) || !buckets.some((b) => b.id === topic)) {
-      setTopic(firstTopicId);
-      setActiveIndex(0);
-      setDragPos(null);
-    }
-  }, [buckets, firstTopicId, topic]);
-
-  useEffect(
-    () => () => {
-      if (wheelTimerRef.current !== null) window.clearTimeout(wheelTimerRef.current);
-    },
-    [],
-  );
-
-  if (!activeBucket) return null;
-
-  const items = activeBucket.items;
-  const maxIndex = Math.max(0, items.length - 1);
-  const safeIndex = Math.min(activeIndex, maxIndex);
-  const displayPos = dragPos ?? safeIndex;
-  const highlightedIndex = Math.max(0, Math.min(maxIndex, Math.round(displayPos)));
-  const current = items[highlightedIndex];
-  const dateLabel = current ? formatItemDate(current.at) : '';
-
-  const clampPos = (value: number) => Math.max(0, Math.min(maxIndex, value));
-  const stepPx = () => (typeof window !== 'undefined' && window.innerWidth <= 600 ? 155 : 220);
-
-  const step = (delta: number) => {
-    if (items.length <= 1) return;
-    setDragPos(null);
-    setActiveIndex((cur) => (cur + delta + items.length) % items.length);
-  };
-
-  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0 && event.pointerType === 'mouse') return;
-    if (wheelTimerRef.current !== null) {
-      window.clearTimeout(wheelTimerRef.current);
-      wheelTimerRef.current = null;
-    }
-    wheelPosRef.current = null;
-    const basePos = dragPos ?? safeIndex;
-    const now = performance.now();
-    gestureRef.current = {
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-      startPos: basePos,
-      currentPos: basePos,
-      lastX: event.clientX,
-      lastTime: now,
-      velocity: 0,
-      axis: null,
-      captured: false,
-    };
-    suppressClickRef.current = false;
-  };
-
-  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    const g = gestureRef.current;
-    if (!g || g.pointerId !== event.pointerId) return;
-    const dx = event.clientX - g.startX;
-    const dy = event.clientY - g.startY;
-
-    if (!g.axis) {
-      if (Math.hypot(dx, dy) < 5) return;
-      if (Math.abs(dy) > Math.abs(dx) * 1.35) {
-        g.axis = 'y';
-        gestureRef.current = null;
-        return;
-      }
-      g.axis = 'x';
-      suppressClickRef.current = true;
-      setIsDragging(true);
-      try {
-        event.currentTarget.setPointerCapture(event.pointerId);
-        g.captured = true;
-      } catch {
-        // Ignore if capture is unsupported on this pointer.
-      }
-    }
-
-    const pxPerCard = stepPx();
-    const raw = g.startPos - dx / pxPerCard;
-    const clamped = clampPos(raw);
-    const over = raw - clamped;
-    const nextPos = clamped + over * 0.28;
-
-    const now = performance.now();
-    const dt = Math.max(1, now - g.lastTime);
-    const instV = (event.clientX - g.lastX) / dt;
-    g.velocity = g.velocity * 0.55 + instV * 0.45;
-    g.lastX = event.clientX;
-    g.lastTime = now;
-    g.currentPos = nextPos;
-    setDragPos(nextPos);
-  };
-
-  const finishDrag = (event: PointerEvent<HTMLDivElement>) => {
-    const g = gestureRef.current;
-    if (!g || g.pointerId !== event.pointerId) return;
-    gestureRef.current = null;
-    if (g.captured) {
-      try {
-        if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-          event.currentTarget.releasePointerCapture(event.pointerId);
-        }
-      } catch {
-        // Ignore cleanup errors.
-      }
-    }
-    if (g.axis === 'x') {
-      const pxPerCard = stepPx();
-      const projected = g.currentPos - (g.velocity * 170) / pxPerCard;
-      setActiveIndex(Math.round(clampPos(projected)));
-      requestAnimationFrame(() => {
-        suppressClickRef.current = false;
-      });
-    }
-    setDragPos(null);
-    setIsDragging(false);
-  };
-
-  const onWheel = (event: WheelEvent<HTMLDivElement>) => {
-    if (items.length <= 1) return;
-    if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) || Math.abs(event.deltaX) < 2) return;
-    event.preventDefault();
-    const pxPerCard = stepPx();
-    const base = wheelPosRef.current ?? dragPos ?? safeIndex;
-    const raw = base + event.deltaX / pxPerCard;
-    const clamped = clampPos(raw);
-    const nextPos = clamped + (raw - clamped) * 0.28;
-    wheelPosRef.current = nextPos;
-    setIsDragging(true);
-    setDragPos(nextPos);
-
-    if (wheelTimerRef.current !== null) window.clearTimeout(wheelTimerRef.current);
-    wheelTimerRef.current = window.setTimeout(() => {
-      const settled = Math.round(clampPos(wheelPosRef.current ?? safeIndex));
-      wheelPosRef.current = null;
-      wheelTimerRef.current = null;
-      setActiveIndex(settled);
-      setDragPos(null);
-      setIsDragging(false);
-    }, 130);
-  };
-
-  const preventNativeDrag = (event: DragEvent<HTMLElement>) => {
-    event.preventDefault();
-  };
-
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'ArrowRight') {
-      event.preventDefault();
-      step(1);
-    } else if (event.key === 'ArrowLeft') {
-      event.preventDefault();
-      step(-1);
-    }
-  };
+  const [leadItem, ...collageItems] = activeBucket.items;
 
   return (
-    <section className="latest" id="latest" aria-labelledby="latest-title">
-      <header className="latest-head">
-        <div>
-          <p className="story-kicker lab-mono">Latest</p>
-          <h2 id="latest-title" className="story-headline">
-            Notes from the studio and the projects.
+    <section className="latest pulse-section pulse-section--ember" id="latest" aria-labelledby="latest-title">
+      <div className="pulse-spread">
+        <aside className="pulse-sticky">
+          <h2 id="latest-title" className="ember-headline">
+            Events, writing, and the <em>rooms</em> we&apos;re in.
           </h2>
-        </div>
-        <nav className="latest-links lab-mono" aria-label="Latest">
-          <Link to={pathTo('/blogs')}>Writing</Link>
-          <Link to={pathTo('/journal')} className="latest-explore">
-            Journal
-          </Link>
-        </nav>
-      </header>
+          <p className="ember-subcopy">
+            Builder rooms, live demos, essays, and partner moments around New York and online.
+          </p>
 
-      <div className="latest-topics" role="tablist" aria-label="Latest topics">
-        {buckets.map((b) => {
-          const selected = b.id === activeBucket.id;
-          return (
-            <button
-              key={b.id}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              className="latest-topic-tab lab-mono"
-              onClick={() => {
-                userPickedRef.current = true;
-                setTopic(b.id);
-                setActiveIndex(0);
-                setDragPos(null);
-              }}
-            >
-              {b.label} ({b.total})
-            </button>
-          );
-        })}
-      </div>
+          <div className="ember-topics" role="tablist" aria-label="Studio pulse categories">
+            {buckets.map((b) => {
+              const selected = b.id === activeBucket.id;
+              return (
+                <button
+                  key={b.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  className="ember-topic-btn"
+                  onClick={() => setTopic(b.id)}
+                >
+                  <span>{b.label}</span>
+                  <span className="ember-topic-count">{b.total}</span>
+                </button>
+              );
+            })}
+          </div>
 
-      <div
-        className={`latest-deck${isDragging ? ' is-dragging' : ''}`}
-        tabIndex={0}
-        role="region"
-        aria-roledescription="carousel"
-        aria-label={`${activeBucket.label} deck`}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={finishDrag}
-        onPointerCancel={finishDrag}
-        onWheel={onWheel}
-        onDragStart={preventNativeDrag}
-        onKeyDown={onKeyDown}
-      >
-        <div className="latest-ticks latest-ticks-left" aria-hidden="true">
-          <span />
-          <span />
-          <span />
-          <span />
-          <span />
-        </div>
-        <div className="latest-ticks latest-ticks-right" aria-hidden="true">
-          <span />
-          <span />
-          <span />
-          <span />
-          <span />
-        </div>
+          <nav className="ember-links" aria-label="Explore more">
+            <Link to="/journal" className="ember-link-primary">
+              Full Journal
+              <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+            <Link to="/blogs" className="ember-link-text">
+              All Writing
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </Link>
+            <Link to="/community" className="ember-link-text">
+              Organizations
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </Link>
+          </nav>
+        </aside>
 
-        <ol className="latest-deck-stage" role="list">
-          {items.map((item, idx) => {
-            const offset = idx - displayPos;
-            const abs = Math.abs(offset);
-            const isCenter = idx === highlightedIndex;
-            const isSettledCenter = !isDragging && idx === safeIndex;
-            const visible = abs <= 3.2;
-            const rotY = Math.max(-34, Math.min(34, -offset * 26));
-            const scale = Math.max(0.74, 1 - Math.min(abs, 3) * 0.11);
-            const tz = -Math.min(abs, 3) * 32;
-            const transform = reduceMotion
-              ? `translate(-50%, -50%) translateX(calc(${offset} * var(--deck-step))) scale(${isCenter ? 1 : 0.9})`
-              : `translate(-50%, -50%) translateX(calc(${offset} * var(--deck-step))) translateZ(${tz}px) rotateY(${rotY}deg) scale(${scale})`;
-            const opacity = visible ? Math.max(0, 1 - abs * 0.31) : 0;
+        <div className="pulse-collage" role="tabpanel" aria-label={activeBucket.label}>
+          {leadItem ? <EmberPhotoCard item={leadItem} communities={communities} variant="lead" mentionLimit={3} /> : null}
 
-            const onCardClick = (event: MouseEvent<HTMLElement>) => {
-              if (suppressClickRef.current) {
-                event.preventDefault();
-                suppressClickRef.current = false;
-                return;
-              }
-              if (!isSettledCenter) {
-                event.preventDefault();
-                setDragPos(null);
-                setActiveIndex(idx);
-              }
-            };
-
-            const cardClass = `latest-card ${isCenter ? 'is-center' : ''}`;
-            const content = <DeckCardBody item={item} index={idx} />;
-
-            return (
-              <li
+          <div className="ember-masonry">
+            {collageItems.map((item, idx) => (
+              <EmberPhotoCard
                 key={item.key}
-                className="latest-deck-item"
-                style={{
-                  transform,
-                  opacity,
-                  zIndex: Math.round(20 - abs * 3),
-                  pointerEvents: visible ? 'auto' : 'none',
-                }}
-                aria-hidden={!isCenter}
-              >
-                {!isSettledCenter ? (
-                  <button
-                    type="button"
-                    draggable={false}
-                    className={`${cardClass} latest-card-side`}
-                    onClick={onCardClick}
-                    aria-label={`Center card: ${item.title}`}
-                  >
-                    {content}
-                  </button>
-                ) : !item.href ? (
-                  <div className={cardClass} onClick={onCardClick}>
-                    {content}
-                  </div>
-                ) : item.external ? (
-                  <a
-                    className={cardClass}
-                    draggable={false}
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={onCardClick}
-                  >
-                    {content}
-                  </a>
-                ) : (
-                  <Link className={cardClass} draggable={false} to={item.href} onClick={onCardClick}>
-                    {content}
-                  </Link>
-                )}
-              </li>
-            );
-          })}
-        </ol>
+                item={item}
+                communities={communities}
+                variant={idx === 0 ? 'tall' : idx % 2 === 1 ? 'offset' : 'standard'}
+                mentionLimit={2}
+              />
+            ))}
+          </div>
+        </div>
       </div>
 
-      <div className="latest-pager">
-        <button
-          type="button"
-          className="latest-pager-btn lab-mono"
-          onClick={() => step(-1)}
-          disabled={items.length <= 1}
-        >
-          ← Prev
-        </button>
-        <p className="latest-pager-status lab-mono">
-          <span className="latest-pager-count">
-            {String(highlightedIndex + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
-          </span>
-          {dateLabel ? <span> · {dateLabel}</span> : null}
-        </p>
-        <button
-          type="button"
-          className="latest-pager-btn lab-mono"
-          onClick={() => step(1)}
-          disabled={items.length <= 1}
-        >
-          Next →
-        </button>
-      </div>
+      <footer className="pulse-connect">
+        <div>
+          <p className="pulse-connect-copy">
+            Want to collaborate on a product, host an event, or say hi?
+          </p>
+        </div>
+        <div className="pulse-connect-actions lab-mono">
+          <a href="mailto:contact@design-bakery.com" className="pulse-connect-btn pulse-connect-btn--primary">
+            contact@design-bakery.com
+          </a>
+          <Link to="/contact" className="pulse-connect-btn">
+            Start a conversation
+          </Link>
+        </div>
+      </footer>
     </section>
   );
 }

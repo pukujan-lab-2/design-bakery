@@ -19,8 +19,12 @@ import { IrePageRedirect } from './modules/ire/IrePageRedirect';
 // render even when a chunk fails to load.
 const LabStageLazy = lazyPage(async () => (await import('./modules/lab/LabStage')).LabStage);
 const ConsultPageLazy = lazyPage(async () => (await import('./modules/consult/ConsultPage')).ConsultPage);
+const ProjectsIndexPage = lazyPage(async () => (await import('./modules/work/ProjectsIndexPage')).ProjectsIndexPage);
 const WorkPage = lazyPage(async () => (await import('./modules/work/WorkPage')).WorkPage);
+const CommunityIndexPage = lazyPage(async () => (await import('./modules/community/CommunityIndexPage')).CommunityIndexPage);
+const CommunityDetailPage = lazyPage(async () => (await import('./modules/community/CommunityDetailPage')).CommunityDetailPage);
 const AboutPage = lazyPage(async () => (await import('./modules/lab/LabAboutPage')).LabAboutPage);
+const PeoplePage = lazyPage(async () => (await import('./modules/lab/LabFounderPage')).PeoplePage);
 const JournalPage = lazyPage(async () => (await import('./modules/journal/JournalPage')).JournalPage);
 const JournalPostPage = lazyPage(async () => (await import('./modules/journal/JournalPostPage')).JournalPostPage);
 const LabHomePage = lazyPage(
@@ -108,8 +112,15 @@ function publicRoutes(): ReactElement[] {
     <Route key="lab-stage" element={<LabStageLazy />}>
       <Route index element={<LabHomePage />} />
       <Route path="/lab" element={<LabHomePage />} />
-      <Route path="/about" element={<AboutPage />} />
-      <Route path="/work/:slug" element={<WorkPage />} />
+      <Route key="about" path="/about" element={<AboutPage />} />
+      <Route key="people-index" path="/people" element={<PeoplePage />} />
+      <Route key="people-detail" path="/people/:slug" element={<PeoplePage />} />
+      <Route key="founder" path="/founder" element={<PeoplePage />} />
+      <Route key="pujan" path="/pujan" element={<PeoplePage />} />
+      <Route key="work-index" path="/work" element={<ProjectsIndexPage />} />
+      <Route key="work-detail" path="/work/:slug" element={<WorkPage />} />
+      <Route key="community-index" path="/community" element={<CommunityIndexPage />} />
+      <Route key="community-detail" path="/community/:slug" element={<CommunityDetailPage />} />
       <Route path="/contact" element={<ConsultPageLazy />} />
       <Route path="/blogs" element={<BlogListPage />} />
       <Route path="/blogs/:blogId" element={<BlogPostPage />} />

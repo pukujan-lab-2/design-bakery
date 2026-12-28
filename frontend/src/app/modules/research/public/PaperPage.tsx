@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
-import { getResearchPaper } from '../data/researchPapers';
+import { useResearchPaper } from '../data/researchData';
 import { Article } from '@/modules/lab/Article';
 import { ArticleToc } from '@/modules/lab/ArticleToc';
 import { PageSeo } from '@/seo/PageSeo';
@@ -11,7 +11,18 @@ import '@/modules/lab/post.css';
 /** One research paper, from scratch in the lab's style: title, authors, abstract, and the body. */
 export function ResearchPaperPage() {
   const { paperId } = useParams();
-  const paper = paperId ? getResearchPaper(paperId) : undefined;
+  const { paper, isLoading } = useResearchPaper(paperId);
+
+  if (isLoading) {
+    return (
+      <div className="writing post">
+        <Link to="/research" className="post-back lab-mono">
+          ← Research
+        </Link>
+        <p className="writing-empty">Loading paper…</p>
+      </div>
+    );
+  }
 
   if (!paper) {
     return (

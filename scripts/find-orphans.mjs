@@ -113,6 +113,8 @@ const ALLOW = [
   // loads; lanes/schema.ts is read by scripts/lanes-schema.mjs. A static import would load every lane.
   /^backend\/src\/copilot\/lanes\/(strong|hybrid|small)\//,
   /^backend\/src\/copilot\/lanes\/schema\.ts$/,
+  // Sync source and backend fallback for research papers & sources; UI reads live from Octo via researchData.ts.
+  /^frontend\/src\/app\/modules\/research\/data\/researchPapers\.ts$/,
 ];
 
 /** Collect every string target from a package.json `exports` field. */

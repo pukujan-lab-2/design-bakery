@@ -4,7 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
-import { getResearchSource } from '../data/researchPapers';
+import { useResearchSource } from '../data/researchData';
 import { markdownComponents } from './ResearchPaperPage';
 import { PageSeo } from '@/seo/PageSeo';
 import { SITE_NAME } from '@/seo/siteSeoDefaults';
@@ -21,11 +21,19 @@ const KIND_LABEL: Record<string, string> = {
  */
 export function ResearchSourcePage() {
   const { sourceId } = useParams<{ sourceId: string }>();
-  const source = sourceId ? getResearchSource(sourceId) : undefined;
+  const { source, isLoading } = useResearchSource(sourceId);
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [source]);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#f7f6f2] dark:bg-[#12141a] px-6">
+        <p className="text-sm text-neutral-500 dark:text-neutral-400">Loading source…</p>
+      </div>
+    );
+  }
 
   if (!source) {
     return (

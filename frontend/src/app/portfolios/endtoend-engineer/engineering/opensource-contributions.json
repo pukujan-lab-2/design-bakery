@@ -1,0 +1,66 @@
+[
+  {
+    "id": "hermes-agent",
+    "title": "Hermes Agent",
+    "upstream": "NousResearch/hermes-agent",
+    "role": "Merged plugin catalog contribution",
+    "status": "Merged",
+    "featured": true,
+    "tagline": "Added Swarm Studio to the official Hermes Agent plugin catalog",
+    "description": "Contributed Swarm Studio to Nous Research's official Hermes Agent plugin catalog so anyone running Hermes can discover and install the multi-agent live-canvas website builder directly.",
+    "accentColor": "#34D399",
+    "color": "#081713",
+    "highlights": [
+      "Upstream PR #154007 merged Nov 2026",
+      "Swarm Studio listed in official catalog",
+      "Upstream project by Nous Research"
+    ],
+    "links": [
+      { "label": "View Merged PR ↗", "url": "https://github.com/NousResearch/hermes-agent/pull/154007" },
+      { "label": "Upstream Site ↗", "url": "https://hermesagent.com/" },
+      { "label": "Upstream Repo ↗", "url": "https://github.com/NousResearch/hermes-agent" }
+    ]
+  },
+  {
+    "id": "hermes-aura",
+    "title": "Hermes Aura",
+    "upstream": "KeyArgo/hermes-aura",
+    "role": "Open feature PR & WebGL test fixes",
+    "status": "Open PR",
+    "featured": false,
+    "tagline": "Behind-chat film pane opt-in, glow prototype, and headless Chrome WebGL testing",
+    "description": "Upstream contributions to KeyArgo's MilkDrop-compatible visualizer and film pane for Hermes Desktop — adding a behind-chat opt-in mode, fixing idle polling, prototyping glow effects, and stabilizing WebGL rendering tests in headless Chrome.",
+    "accentColor": "#C084FC",
+    "color": "#140B1F",
+    "highlights": [
+      "Open PR #1: behind-chat opt-in & glow",
+      "Fixed idle polling & catalog build",
+      "Upstream project by KeyArgo"
+    ],
+    "links": [
+      { "label": "View Open PR ↗", "url": "https://github.com/KeyArgo/hermes-aura/pull/1" },
+      { "label": "Upstream Repo ↗", "url": "https://github.com/KeyArgo/hermes-aura" }
+    ]
+  },
+  {
+    "id": "hermes-revamp",
+    "title": "Hermes Revamp",
+    "upstream": "KeyArgo/hermes-revamp",
+    "role": "Narrow-pane & Hermes Desktop UI PRs",
+    "status": "PR Submitted",
+    "featured": false,
+    "tagline": "Responsive navigation rail fixes and theme polish for narrow desktop panes",
+    "description": "Submitted layout and theme contributions to KeyArgo's Winamp-style player for Hermes Agent, addressing clipped navigation rails in narrow panes and Hermes Desktop sidebars alongside animated backdrop refinements.",
+    "accentColor": "#FB923C",
+    "color": "#1B0F08",
+    "highlights": [
+      "PR #2: nav rail clipping fix",
+      "PR #1: themes & animated backdrops",
+      "Upstream project by KeyArgo"
+    ],
+    "links": [
+      { "label": "View PR #2 ↗", "url": "https://github.com/KeyArgo/hermes-revamp/pull/2" },
+      { "label": "Upstream Repo ↗", "url": "https://github.com/KeyArgo/hermes-revamp" }
+    ]
+  }
+]

@@ -6,7 +6,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
 import { MermaidDiagram } from '@/modules/blog/render/MermaidDiagram';
-import { getResearchPaper } from '../data/researchPapers';
+import { useResearchPaper } from '../data/researchData';
 import { remarkGithubAlerts } from '../render/remarkGithubAlerts';
 import { PaperCell, PaperTable, isElementOfType } from '../render/PaperTable';
 import { FigureCaption, PaperFigure, figureBase } from '../render/PaperFigure';
@@ -131,7 +131,7 @@ function stripLeadingTitle(md: string, title: string): string {
 
 export function ResearchPaperPage() {
   const { paperId } = useParams<{ paperId: string }>();
-  const paper = paperId ? getResearchPaper(paperId) : undefined;
+  const { paper, isLoading } = useResearchPaper(paperId);
   const [showBib, setShowBib] = useState(false);
   const [activeFigure, setActiveFigure] = useState<OpenFigure | null>(null);
   const [figureZoom, setFigureZoom] = useState(1);
@@ -268,6 +268,14 @@ export function ResearchPaperPage() {
       previousActiveElement?.focus();
     };
   }, [activeFigure]);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#f7f6f2] dark:bg-[#12141a] px-6">
+        <p className="text-sm text-neutral-500 dark:text-neutral-400">Loading paper…</p>
+      </div>
+    );
+  }
 
   if (!paper) {
     return (

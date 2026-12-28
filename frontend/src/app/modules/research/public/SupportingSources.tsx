@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { RESEARCH_SOURCES } from '../data/researchPapers';
+import { useResearchSources } from '../data/researchData';
 
 /**
  * Working landscape/survey notes that the papers cite, published so those
@@ -8,7 +8,8 @@ import { RESEARCH_SOURCES } from '../data/researchPapers';
  * so a working note is never presented as if it were a paper.
  */
 export function SupportingSources() {
-  if (RESEARCH_SOURCES.length === 0) return null;
+  const { sources, isLoading } = useResearchSources();
+  if (isLoading || sources.length === 0) return null;
 
   return (
     <section className="mt-16 min-w-0 border-t border-neutral-300 dark:border-neutral-700 pt-8">
@@ -21,7 +22,7 @@ export function SupportingSources() {
       </p>
 
       <ul className="mt-5 divide-y divide-neutral-200 dark:divide-neutral-800">
-        {RESEARCH_SOURCES.map((s) => (
+        {sources.map((s) => (
           <li key={s.id} className="py-5">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-neutral-500 dark:text-neutral-400">
               <span className="rounded-full border border-neutral-300 dark:border-neutral-700 px-2 py-0.5 uppercase tracking-wide">

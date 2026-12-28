@@ -30,12 +30,30 @@ export const HOME_PAGE_SEO: PageSeoConfig = {
 };
 
 export const ABOUT_PAGE_SEO: PageSeoConfig = {
-  title: `About | ${SITE_NAME}`,
+  title: `Studio | ${SITE_NAME}`,
   description:
-    'Designer-engineer and fullstack developer with end-to-end product ownership — from 0→1 concept and UX through production APIs, reliability, and AI-enabled workflows.',
+    'Design Bakery is an independent AI product and engineering studio taking products from discovery through design, full-stack build, evaluation, and live production.',
   canonicalPath: '/about',
   ogImage: DEFAULT_OG_IMAGE_PATH,
-  imageAlt: `About ${SITE_NAME}`,
+  imageAlt: `About ${SITE_NAME} Studio`,
+};
+
+export const PEOPLE_PAGE_SEO: PageSeoConfig = {
+  title: `People | ${SITE_NAME}`,
+  description:
+    'The people behind Design Bakery — founder, mentors, and collaborators building AI products end to end.',
+  canonicalPath: '/people',
+  ogImage: DEFAULT_OG_IMAGE_PATH,
+  imageAlt: `People behind ${SITE_NAME}`,
+};
+
+export const FOUNDER_PAGE_SEO: PageSeoConfig = {
+  title: `Pujan Bajracharya — Founder | ${SITE_NAME}`,
+  description:
+    'Personal page for Pujan Bajracharya, founder and AI product engineer behind Design Bakery: background, selected impact, career roles, and links.',
+  canonicalPath: '/founder',
+  ogImage: DEFAULT_OG_IMAGE_PATH,
+  imageAlt: `Pujan Bajracharya, founder of ${SITE_NAME}`,
 };
 
 export const JOURNAL_PAGE_SEO: PageSeoConfig = {
@@ -47,12 +65,21 @@ export const JOURNAL_PAGE_SEO: PageSeoConfig = {
 };
 
 export const PROJECTS_PAGE_SEO: PageSeoConfig = {
-  title: `Projects & Case Studies | ${SITE_NAME}`,
+  title: `Projects & Tools | ${SITE_NAME}`,
   description:
-    'Live AI products, the platform they run on, and case studies: voice agents, answer engines, maps, civic tech, evals and agent tooling.',
-  canonicalPath: '/#projects',
+    'Live AI products, original developer tools, and open-source contributions from Design Bakery.',
+  canonicalPath: '/work',
   ogImage: DEFAULT_OG_IMAGE_PATH,
-  imageAlt: `${SITE_NAME} engineering projects`,
+  imageAlt: `${SITE_NAME} projects and developer tools`,
+};
+
+export const COMMUNITY_PAGE_SEO: PageSeoConfig = {
+  title: `Organizations & Communities | ${SITE_NAME}`,
+  description:
+    'Organizations Design Bakery partners with, builds alongside, and contributes to — with the real projects, events, and stories behind each connection.',
+  canonicalPath: '/community',
+  ogImage: DEFAULT_OG_IMAGE_PATH,
+  imageAlt: `${SITE_NAME} organizations and communities`,
 };
 
 export const CONTACT_PAGE_SEO: PageSeoConfig = {
@@ -124,7 +151,9 @@ export const CASE_STUDY_SEO = {
 /** Sitemap static paths (relative). Blog posts are appended at build time. */
 export const SITEMAP_STATIC_PATHS = [
   '/',
-  '/about',
+  '/work',
+  '/community',
+  '/people',
   '/blogs',
   '/journal',
   EKAGAJPATRA_CASE_STUDY_PATH,

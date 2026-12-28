@@ -206,7 +206,7 @@ const ire = projects.find((p) => p.id === 11);
 assert.equal(ire?.title, 'Inference Recommendation Engine');
 assert.ok(ire.links.some((l) => l.url === '/ire'), 'IRE card should link to /ire');
 assert.ok(
-  ire.links.some((l) => l.url === 'https://github.com/Pukujan/inference-recommendation-engine'),
+  ire.links.some((l) => l.url === 'https://github.com/pukujan-lab-2/inference-recommendation-engine'),
   'IRE card should keep its GitHub link',
 );
 

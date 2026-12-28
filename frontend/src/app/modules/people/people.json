@@ -1,0 +1,82 @@
+[
+  {
+    "slug": "pujan",
+    "name": "Pujan Bajracharya",
+    "role": "Founder & AI Product Engineer",
+    "group": "studio",
+    "groupLabel": "Founder",
+    "bio": "I build AI products without handoff gaps across research, design, full-stack engineering, evals, and self-hosted infrastructure.",
+    "location": "New York, NY",
+    "email": "contact@design-bakery.com",
+    "portraitUrl": "",
+    "isPrimaryFounder": true,
+    "monogram": "PB",
+    "accent": "#c6f432",
+    "links": [
+      {
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/in/pujan3645"
+      },
+      {
+        "label": "GitHub",
+        "url": "https://github.com/Pukujan"
+      }
+    ]
+  },
+  {
+    "slug": "sample-mentor",
+    "name": "Alex Rivera",
+    "role": "Mentor · Systems & AI Architecture",
+    "group": "mentor",
+    "groupLabel": "Mentor",
+    "bio": "Advises on distributed systems reliability, model routing, and production architecture.",
+    "location": "New York, NY",
+    "portraitUrl": "",
+    "isSample": true,
+    "monogram": "AR",
+    "accent": "#c6f432",
+    "links": []
+  },
+  {
+    "slug": "sample-designer",
+    "name": "Maya Lin",
+    "role": "Collaborator · Product & Brand Design",
+    "group": "collaborator",
+    "groupLabel": "Collaborator",
+    "bio": "Pairs with the studio on interface systems, visual identity, and editorial web launches.",
+    "location": "New York, NY",
+    "portraitUrl": "",
+    "isSample": true,
+    "monogram": "ML",
+    "accent": "#94d2f6",
+    "links": []
+  },
+  {
+    "slug": "sample-advisor",
+    "name": "Devon Park",
+    "role": "Mentor · Applied AI & Evals",
+    "group": "mentor",
+    "groupLabel": "Mentor",
+    "bio": "Reviews evaluation harnesses, retrieval quality benchmarks, and agent safety guardrails.",
+    "location": "San Francisco, CA",
+    "portraitUrl": "",
+    "isSample": true,
+    "monogram": "DP",
+    "accent": "#f6c880",
+    "links": []
+  },
+  {
+    "slug": "sample-engineer",
+    "name": "Sam Patel",
+    "role": "Collaborator · Full-Stack & Voice",
+    "group": "collaborator",
+    "groupLabel": "Collaborator",
+    "bio": "Builds low-latency voice pipelines, real-time APIs, and interactive prototypes alongside Design Bakery.",
+    "location": "Brooklyn, NY",
+    "portraitUrl": "",
+    "isSample": true,
+    "monogram": "SP",
+    "accent": "#c9b8ff",
+    "links": []
+  }
+]

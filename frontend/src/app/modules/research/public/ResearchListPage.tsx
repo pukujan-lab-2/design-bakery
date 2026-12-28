@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { RESEARCH_PAPERS, type ResearchStatus } from '../data/researchPapers';
+import { useResearchPapers, type ResearchStatus } from '../data/researchData';
 import { SupportingSources } from './SupportingSources';
 import { FlowText } from '@/modules/lab/FlowText';
 import { PageSeo } from '@/seo/PageSeo';
@@ -18,12 +18,13 @@ const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
 
 /** The research index, in the same editorial layout as the writing index. */
 export function ResearchListPage() {
+  const { papers: allPapers, isLoading } = useResearchPapers();
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<StatusFilter>('all');
 
   const papers = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return RESEARCH_PAPERS.filter((paper) => {
+    return allPapers.filter((paper) => {
       if (status !== 'all' && paper.status !== status) return false;
       if (!q) return true;
       return [paper.title, paper.abstract, paper.id, ...paper.tags, ...paper.authors]
@@ -31,13 +32,13 @@ export function ResearchListPage() {
         .toLowerCase()
         .includes(q);
     });
-  }, [query, status]);
+  }, [allPapers, query, status]);
 
   return (
     <div className="writing">
       <PageSeo {...RESEARCH_INDEX_SEO} />
       <header className="writing-head">
-        <p className="writing-kicker lab-mono">Research · {RESEARCH_PAPERS.length} papers</p>
+        <p className="writing-kicker lab-mono">Research · {allPapers.length} papers</p>
         <h1 className="writing-title">
           <FlowText as="span" text="Working papers.">
             Working <em>papers</em>.
@@ -72,7 +73,9 @@ export function ResearchListPage() {
         </nav>
       </div>
 
-      {papers.length === 0 ? (
+      {isLoading ? (
+        <p className="writing-empty">Loading papers…</p>
+      ) : papers.length === 0 ? (
         <p className="writing-empty">Nothing matches yet.</p>
       ) : (
         <ol className="writing-list">

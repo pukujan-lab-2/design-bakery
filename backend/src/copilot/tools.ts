@@ -10,7 +10,7 @@ import { buildPassages, checkQuote, findSection, MAX_PASSAGES, QUOTE_MAX, SUMMAR
 import { CONSULT_SERVICES,  nextStep, type BookingFlow, type BookingState } from './bookingState.js';
 import { neighbour, nextTourStop } from './walk.js';
 import { contactMailConfigured, sendContactMessage } from './contactMail.js';
-import { journalWords, loadAbout, loadBlogs, loadJournal, loadPapers, loadProjects, projectPath, readBlog, readPaper, sectionsForPath, SITE_PAGES, SOCIAL_LINKS } from './knowledge.js';
+import { journalWords, loadAbout, loadBlogs, loadCommunities, loadJournal, loadPapers, loadPeople, loadProjects, projectPath, readBlog, readPaper, sectionsForPath, SITE_PAGES, SOCIAL_LINKS } from './knowledge.js';
 import { savedSongs, songsConfigured, startSong } from './songs.js';
 
 export { CONSULT_SERVICES };
@@ -27,7 +27,18 @@ export type CopilotAction =
   /** An expansion chip: a follow-up question that stays in the chat. The server sets `chip` on every action (chips.ts). */
   | { kind: 'ask'; text: string }
   /** A song being made (or a saved one): the page shows a player that waits for it and plays it once (songs.ts). */
-  | { kind: 'song'; id: string; title?: string | null; cached?: boolean };
+  | { kind: 'song'; id: string; title?: string | null; cached?: boolean }
+  /** Interactive UI control: switch work categories, run moon-swarm layout arrange, filter/open the Journal calendar. */
+  | {
+      kind: 'ui_control';
+      target: 'work' | 'journal' | 'home_pulse';
+      lane?: 'products' | 'devtools' | 'opensource';
+      view?: 'gallery' | 'shelf' | 'collage' | 'ledger';
+      tab?: 'events' | 'news' | 'releases';
+      date?: string;
+      topic?: 'pulse' | 'events' | 'writing' | 'releases' | 'news';
+      openCalendar?: boolean;
+    };
 
 const clip = (text: string, max: number) => (text.length > max ? `${text.slice(0, max)}…` : text);
 
@@ -44,11 +55,20 @@ async function readSection(path: string, heading: string, point?: (anchor: strin
 /** Paths the copilot may send a visitor to: the site's own pages, nothing else. */
 async function knownPath(path: string): Promise<boolean> {
   const clean = path.split('#')[0] || '/';
+  if (clean === '/work' || clean === '/community' || clean === '/people' || clean === '/founder' || clean === '/pujan') return true;
   if (/^\/journal\?tab=(events|news|releases)$/.test(clean)) return true;
   if (clean.startsWith('/journal/')) return (await loadJournal()).some((post) => post.path === clean);
   if (SITE_PAGES.some((page) => page.path.split('#')[0] === clean)) return true;
-  const [projects, papers, blogs] = await Promise.all([loadProjects(), loadPapers(), loadBlogs()]);
+  const [projects, communities, people, papers, blogs] = await Promise.all([
+    loadProjects(),
+    loadCommunities(),
+    loadPeople(),
+    loadPapers(),
+    loadBlogs(),
+  ]);
   if (projects.some((p) => projectPath(p) === clean)) return true;
+  if (communities.some((c) => `/community/${c.slug}` === clean)) return true;
+  if (people.some((m) => `/people/${m.slug}` === clean)) return true;
   if (papers.some((p) => `/research/papers/${p.id}` === clean)) return true;
   return blogs.some((b) => `/blogs/${b.id}` === clean);
 }
@@ -128,12 +148,21 @@ export function makeTools(emit: (action: CopilotAction) => void, options: { canN
       execute: async ({ query }) => {
         const words = Array.from(journalWords(query), (c) => (c.toLowerCase() !== c.toUpperCase() || (c >= '0' && c <= '9') ? c : ' ')).join('').split(' ').filter((w) => w.length > 2);
         const score = (text: string) => words.reduce((n, w) => n + (text.toLowerCase().includes(w) ? 1 : 0), 0);
-        const [projects, papers, blogs, journal] = await Promise.all([loadProjects(), loadPapers(), loadBlogs(), loadJournal()]);
+        const [projects, communities, people, papers, blogs, journal] = await Promise.all([
+          loadProjects(),
+          loadCommunities(),
+          loadPeople(),
+          loadPapers(),
+          loadBlogs(),
+          loadJournal(),
+        ]);
         const hits = [
           ...projects.map((p) => ({ kind: 'project', ref: projectPath(p), title: p.title, text: `${p.tagline}. ${p.description} ${p.tech.join(' ')}` })),
           ...papers.map((p) => ({ kind: 'paper', ref: `/research/papers/${p.id}`, title: p.title, text: p.abstract })),
           ...blogs.map((b) => ({ kind: 'blog', ref: `/blogs/${b.id}`, title: b.title, text: `${b.excerpt} ${b.tags.join(' ')}` })),
           ...journal.map((post) => ({ kind: post.tab, ref: post.path, title: post.title, text: `${post.date ?? ""} ${post.summary}`, index: `Journal ${post.tab} ${post.body} ${post.project}` })),
+          ...communities.map((c) => ({ kind: 'community', ref: `/community/${c.slug}`, title: c.name, text: `${c.relationshipLabel}. ${c.shortLine} ${c.summary}` })),
+          ...people.map((m) => ({ kind: 'person', ref: `/people/${m.slug}`, title: m.name, text: `${m.role} ${m.bio}` })),
         ]
           .map((hit) => ({ ...hit, score: score(`${hit.title} ${hit.text} ${"index" in hit ? hit.index : ""}`) + 2 * score(hit.title) }))
           .filter((hit) => hit.score > 0)
@@ -173,14 +202,55 @@ export function makeTools(emit: (action: CopilotAction) => void, options: { canN
 
     navigate: tool({
       description:
-        'Open a page on this site for the visitor, while the conversation stays open: a section (/#experience, /#work), /about, /contact, /work/<slug>, /blogs, /blogs/<id>, /journal (optionally ?tab=events|news|releases), /journal/<project>/<slug>, /research, /research/papers/<id>. In a text chat, only open a page the visitor asked for or said yes to; never unasked. On a voice call you may call it directly.',
+        'Open a page on this site for the visitor, while the conversation stays open: / (/#work, /#latest, /#experience), /work, /work/<slug>, /community, /community/<slug>, /people, /people/<slug>, /contact, /blogs, /blogs/<id>, /journal (optionally ?tab=events|news|releases), /journal/<project>/<slug>, /research, /research/papers/<id>. In a text chat, only open a page the visitor asked for or said yes to; never unasked. On a voice call you may call it directly.',
       inputSchema: z.object({ path: z.string(), label: z.string().max(60) }),
       execute: async ({ path, label }) => {
         if (!(await knownPath(path))) return { ok: false, error: 'not a page on this site' };
-        // Already there (a page button walks the visitor to a page, then asks for its summary): moving again would only jump.
         if (path === options.page?.path) return { ok: true, note: 'the visitor is already on this page; nothing moved' };
         emit({ kind: 'navigate', path, label, go: true });
         return { ok: true };
+      },
+    }),
+
+    control_page: tool({
+      description:
+        'Sort, switch tabs, open or filter the Journal calendar, or trigger the moon-swarm arrange view right on the page (works on both voice calls and text chat). target="work": lane (products|devtools|opensource) and/or view (gallery|shelf). target="journal": tab (events|news|releases), view (collage|shelf|ledger), date ("all", "YYYY-MM", or "YYYY-MM-DD"), and/or openCalendar (true/false). target="home_pulse": topic (pulse|events|writing|releases|news). Navigates to the right page automatically if needed.',
+      inputSchema: z.object({
+        target: z.enum(['work', 'journal', 'home_pulse']),
+        lane: z.enum(['products', 'devtools', 'opensource']).optional(),
+        view: z.enum(['gallery', 'shelf', 'collage', 'ledger']).optional(),
+        tab: z.enum(['events', 'news', 'releases']).optional(),
+        date: z.string().max(16).optional(),
+        topic: z.enum(['pulse', 'events', 'writing', 'releases', 'news']).optional(),
+        openCalendar: z.boolean().optional(),
+      }),
+      execute: async (input) => {
+        const current = (options.page?.path ?? '/').split('#')[0].split('?')[0];
+        let destPath: string | null = null;
+        let label = 'Open page';
+        if (input.target === 'journal') {
+          const wantedPath = input.tab ? `/journal?tab=${input.tab}` : '/journal';
+          if (current !== '/journal') {
+            destPath = wantedPath;
+            label = input.tab ? `Journal · ${input.tab}` : 'Journal';
+          }
+        } else if (input.target === 'work') {
+          if (current !== '/work' && current !== '/') {
+            destPath = '/work';
+            label = 'Work';
+          } else if (current === '/' && options.page?.path !== '/#work') {
+            destPath = '/#work';
+            label = 'Featured work';
+          }
+        } else if (input.target === 'home_pulse') {
+          if (options.page?.path !== '/#latest') {
+            destPath = '/#latest';
+            label = 'Events and writing';
+          }
+        }
+        if (destPath) emit({ kind: 'navigate', path: destPath, label, go: true });
+        emit({ kind: 'ui_control', ...input });
+        return { ok: true, applied: input };
       },
     }),
 
@@ -463,7 +533,7 @@ export function makeTools(emit: (action: CopilotAction) => void, options: { canN
       execute: async (who) => {
         const base = process.env.COPILOT_BOOKING_URL?.trim();
         if (!base) {
-          emit({ kind: 'link', label: 'Email me', url: 'mailto:pujan3645@gmail.com' });
+          emit({ kind: 'link', label: 'Email me', url: 'mailto:contact@design-bakery.com' });
           return { ok: false, note: 'Booking is not set up yet; an email link was shown instead.' };
         }
         const topic = [who.service, who.topic].filter(Boolean).join(': ') || undefined;
@@ -552,7 +622,7 @@ export function makeTools(emit: (action: CopilotAction) => void, options: { canN
           messageSent = true;
           return { ok: true };
         }
-        emit({ kind: 'link', label: 'Email me', url: 'mailto:pujan3645@gmail.com' });
+        emit({ kind: 'link', label: 'Email me', url: 'mailto:contact@design-bakery.com' });
         const why = result.reason === 'not_set_up' ? 'Sending is not set up yet' : result.reason === 'daily_limit' ? 'Too many messages today' : 'Sending failed';
         return { ok: false, note: `${why}; an email link was shown instead. Tell them, and that the link opens their own mail app.` };
       },
