@@ -743,12 +743,32 @@ html[data-mood='ember'] .journal-controls-row {
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 760px) {
   .journal-controls-row {
-    top: 4rem;
-    padding: 0.6rem 0.5rem;
-    margin: 0 -0.5rem 1.75rem;
+    position: static;
+    top: auto;
+    background: transparent;
+    backdrop-filter: none;
+    margin: 0 0 1.5rem;
+    padding: 0.65rem 0;
     gap: 0.6rem;
+  }
+
+  .journal-controls-row .journal-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .journal-controls-row .journal-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .journal-controls-row .journal-tab {
+    white-space: nowrap;
+    flex: none;
   }
 }
 
