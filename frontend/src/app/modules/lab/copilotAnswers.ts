@@ -64,7 +64,7 @@ export function answer(question: string): CopilotAnswer {
   if (area) {
     const label = /full/.test(area[4]) ? 'full-stack development' : area[4];
     return {
-      text: `I offer free 30-minute consultations on ${label}. Tell me what you are working on and pick a time, and I will come with ideas.`,
+      text: `We offer free 30-minute consultations on ${label}. Tell us what you are working on and pick a time, and we will come with ideas.`,
       actions: [{ kind: 'link', label: 'Go to contact', href: '/contact' }],
     };
   }
@@ -73,7 +73,7 @@ export function answer(question: string): CopilotAnswer {
   // fixed and claims nothing the site does not say; the live service has the same replies.
   if (/^\s*(hi|hello|hey|yo|howdy|hiya|good (morning|afternoon|evening))\b[\s!.,?]*(there)?[\s!.,?]*$/.test(q)) {
     return {
-      text: "Hey, it's AI Pujan. I can take you through my work, my research or my writing, or point you at whatever is closest to what you're building.",
+      text: "Hey, I'm Moon from Design Bakery. I can take you through our work, our research or our writing, or point you at whatever is closest to what you're building.",
     };
   }
   if (/\b(how are you|how's it going|how are things|what's up|whats up)\b/.test(q)) {
@@ -83,38 +83,38 @@ export function answer(question: string): CopilotAnswer {
   }
   if (/\b(are you (a |an )?(real|human|bot|ai|robot|person|pujan)|am i (talking|speaking) to|real or fake|are you (the )?same (person|as)|are you two|you and pujan)\b/.test(q)) {
     return {
-      text: "He and I are one. I'm AI Pujan: his work and his voice, running as an AI. I'm not him live, but everything I say comes from what's published here.",
+      text: "I'm Moon, Design Bakery's AI guide—built from our studio's and Pujan's work. Pujan Bajracharya is our founder and lead engineer; I'm not him live, and everything I share comes from what's published here.",
     };
   }
   if (/\b(what can you (do|help)|how does this work|help me)\b/.test(q)) {
     return {
-      text: 'I can walk you through the projects, the research papers and the writing, tell you about the work history, or help you book a free consultation.',
+      text: 'I can walk you through our projects, research papers and writing, share our background, or help you book a free consultation with the studio.',
     };
   }
   if (/\b(thanks|thank you|cheers|appreciate it)\b/.test(q)) {
-    return { text: 'Anytime. Ask about a project, a paper, or the work history whenever you want.' };
+    return { text: 'Anytime. Ask about a project, a paper, or our background whenever you want.' };
   }
   if (/^\s*(bye|goodbye|see you|see ya|cya|later)\b/.test(q)) {
-    return { text: 'Thanks for stopping by. Come back any time, or email me if you want to talk.' };
+    return { text: 'Thanks for stopping by. Come back any time, or email us if you want to talk.' };
   }
 
   if (/\b(tour|show me around|walk me|where (do|should) i start)\b/.test(q)) {
     return {
-      text: "Happy to. I'll scroll you to the work first: the big tiles are shipped products, then systems, research and experiments. Ask me about any of them on the way.",
+      text: "Happy to. I'll take you to our work first: live client products lead the way, then developer tools, research and experiments. Ask about any of them on the way.",
       actions: [{ kind: 'scroll', label: 'Start the tour', target: '#work' }],
     };
   }
 
   if (/\b(book|consult|consultation|appointment|meeting|call)\b/.test(q)) {
     return {
-      text: 'I offer free 30-minute consultations on AI engineering, product design, marketing and full-stack development. Book a time on the Contact page, or email me.',
-      actions: [{ kind: 'link', label: 'Email me', href: 'mailto:pujan3645@gmail.com' }],
+      text: 'We offer free 30-minute consultations on AI engineering, product design, marketing and full-stack development. Book a time on the Contact page, or email us.',
+      actions: [{ kind: 'link', label: 'Email us', href: 'mailto:contact@design-bakery.com' }],
     };
   }
 
   if (/\b(contact|hire|email|reach|available|freelance)\b/.test(q)) {
     return {
-      text: 'The quickest way is the contact form on the main site. Tell me what you are building and I will point you to the most relevant work first.',
+      text: 'The quickest way is the contact page on our site. Tell us what you are building and I will point you to the most relevant work first.',
       actions: [{ kind: 'link', label: 'Go to contact', href: '/contact' }],
     };
   }
@@ -122,15 +122,15 @@ export function answer(question: string): CopilotAnswer {
   if (/\b(experience|experiences|work history|career|employment|jobs|roles)\b/.test(q)) {
     const roles = experience.experiences.map((item) => `${item.role} at ${item.company} (${item.period})`);
     return {
-      text: `My experience, as listed on the site: ${roles.join('; ')}.`,
-      actions: [{ kind: 'scroll', label: 'See work history', target: '#experience' }],
+      text: `Background from our founder Pujan Bajracharya, as listed on the site: ${roles.join('; ')}.`,
+      actions: [{ kind: 'scroll', label: 'See people & roles', target: '/people#experience' }],
     };
   }
 
   if (/\b(who|about you|background|what do you (do|build)|kind of ai|ai engineer|skills?|stack)\b/.test(q)) {
     const shipped = projects.filter((p) => p.category === 'shipped').slice(0, 3);
     return {
-      text: `I'm AI Pujan. ${hero.titleLine1} ${hero.description}`,
+      text: `I'm Moon from Design Bakery. ${hero.titleLine1} ${hero.description}`,
       projects: shipped,
     };
   }
@@ -144,7 +144,7 @@ export function answer(question: string): CopilotAnswer {
   const profile = `${hero.titleLine1} ${hero.titleLine2} ${hero.description}`.toLowerCase();
   if (ranked.length === 0 && words.some((word) => profile.includes(word))) {
     return {
-      text: `That's part of my core work rather than one project. ${hero.description}`,
+      text: `That's part of our core studio work rather than one project. ${hero.description}`,
       projects: projects.filter((p) => p.category === 'shipped' || p.category === 'research').slice(0, 3),
     };
   }

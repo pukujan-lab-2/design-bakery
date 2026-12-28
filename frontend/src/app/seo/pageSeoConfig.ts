@@ -26,7 +26,7 @@ export const HOME_PAGE_SEO: PageSeoConfig = {
   description: DEFAULT_SITE_DESCRIPTION,
   canonicalPath: '/',
   ogImage: DEFAULT_OG_IMAGE_PATH,
-  imageAlt: `${SITE_NAME} — AI/ML, product and design engineer`,
+  imageAlt: `${SITE_NAME} — Independent AI product and engineering studio`,
 };
 
 export const ABOUT_PAGE_SEO: PageSeoConfig = {

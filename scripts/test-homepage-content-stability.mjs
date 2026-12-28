@@ -51,7 +51,7 @@ const communitySource = await readFile(
 
 assert.equal(
   about.roleTitle,
-  'I take a product from the first question to running in production.',
+  'We take a product from the first question to running in production.',
 );
 // Every project keeps a start date as evidence. The carousel does not sort by it:
 // the default All view leads with the live products (Maybe, Maybe Home, Riley, NYC Map Agent), then Octo,

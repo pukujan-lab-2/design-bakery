@@ -451,7 +451,7 @@ export function makeTools(emit: (action: CopilotAction) => void, options: { canN
     }),
 
     tour_next: tool({
-      description: 'Take the visitor to the next stop of a tour of my best Client & Live Products that they have not been taken to yet in this conversation. Use it when they leave the choice to you ("show me anything", "you pick", "surprise me", "give me a tour", "keep going" on a tour) and when they ask to see my projects or work in general ("let\'s look at the projects", "show me your work"). Say one thing about the stop, then what comes after it as a statement ("Next up is <after>; just say next.")',
+      description: 'Take the visitor to the next stop of a tour of our best Client & Live Products that they have not been taken to yet in this conversation. Use it when they leave the choice to you ("show me anything", "you pick", "surprise me", "give me a tour", "keep going" on a tour) and when they ask to see our projects or work in general ("let\'s look at the projects", "show me your work"). Say one thing about the stop, then what comes after it as a statement ("Next up is <after>; just say next.")',
       inputSchema: z.object({}),
       execute: async () => {
         if (movedPage) return { ok: true, note: `already moved to ${currentPath} this turn; stop calling navigation tools and describe what is on screen now.` };
@@ -550,7 +550,7 @@ export function makeTools(emit: (action: CopilotAction) => void, options: { canN
 
     book_call: tool({
       description:
-        'Offer a free 30-minute consultation call with me. I consult on four things: AI engineering, product design, marketing, and full-stack development. If they have not said which one, ask once; the topic is optional. As soon as the area is known and the visitor agrees ("ok", "yes", "sure", or any topic at all), call this straight away; never ask the same question twice. It shows a booking card; the visitor picks the time. Use it only on the Contact page or when the visitor asks to book in chat.',
+        'Offer a free 30-minute consultation call with Design Bakery. We consult on four things: AI engineering, product design, marketing, and full-stack development. If they have not said which one, ask once; the topic is optional. As soon as the area is known and the visitor agrees ("ok", "yes", "sure", or any topic at all), call this straight away; never ask the same question twice. It shows a booking card; the visitor picks the time. Use it only on the Contact page or when the visitor asks to book in chat.',
       inputSchema: z.object({
         service: z.enum(CONSULT_SERVICES).optional(),
         name: z.string().max(80).optional(),
@@ -560,7 +560,7 @@ export function makeTools(emit: (action: CopilotAction) => void, options: { canN
       execute: async (who) => {
         const base = process.env.COPILOT_BOOKING_URL?.trim();
         if (!base) {
-          emit({ kind: 'link', label: 'Email me', url: 'mailto:contact@design-bakery.com' });
+          emit({ kind: 'link', label: 'Email us', url: 'mailto:contact@design-bakery.com' });
           return { ok: false, note: 'Booking is not set up yet; an email link was shown instead.' };
         }
         const topic = [who.service, who.topic].filter(Boolean).join(': ') || undefined;
@@ -631,7 +631,7 @@ export function makeTools(emit: (action: CopilotAction) => void, options: { canN
 
     send_message: tool({
       description:
-        'Email a message from the visitor to me (Pujan). Use it when they want to send me a message, leave a note, or reach me without booking a call. You need three things: their name, their email address so I can reply, and the message. Whatever they have said they want to tell or ask me is the message: do not ask for it again. Send their own words; do not add a greeting or a signature (the email carries their name). Ask only for what is missing. Before calling, read the exact message, name and email back in one short line and ask if you should send it; call this only in a later reply, after they say yes to that read-back, with the same words you read back (it refuses otherwise). After it succeeds, tell them it is sent and I will reply by email; never say it is sent unless this returned ok.',
+        'Email a message from the visitor to Design Bakery (Pujan and the studio). Use it when they want to send us a message, leave a note, or reach us without booking a call. You need three things: their name, their email address so we can reply, and the message. Whatever they have said they want to tell or ask us is the message: do not ask for it again. Send their own words; do not add a greeting or a signature (the email carries their name). Ask only for what is missing. Before calling, read the exact message, name and email back in one short line and ask if you should send it; call this only in a later reply, after they say yes to that read-back, with the same words you read back (it refuses otherwise). After it succeeds, tell them it is sent and we will reply by email; never say it is sent unless this returned ok.',
       inputSchema: z.object({
         name: z.string().min(1).max(80),
         email: z.string().email().max(200),
@@ -649,7 +649,7 @@ export function makeTools(emit: (action: CopilotAction) => void, options: { canN
           messageSent = true;
           return { ok: true };
         }
-        emit({ kind: 'link', label: 'Email me', url: 'mailto:contact@design-bakery.com' });
+        emit({ kind: 'link', label: 'Email us', url: 'mailto:contact@design-bakery.com' });
         const why = result.reason === 'not_set_up' ? 'Sending is not set up yet' : result.reason === 'daily_limit' ? 'Too many messages today' : 'Sending failed';
         return { ok: false, note: `${why}; an email link was shown instead. Tell them, and that the link opens their own mail app.` };
       },
